@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>ゼロから5言語</title>
+<title>ゼロから4言語</title>
 <meta name="theme-color" content="#101826">
 <link rel="apple-touch-icon" href="/Academylab/apple-touch-icon.png">
 <style>
@@ -20,6 +20,7 @@ header{position:sticky;top:0;z-index:5;background:rgba(15,22,34,.94);backdrop-fi
 .langs{display:flex;gap:6px;max-width:1100px;margin:10px auto 0;overflow-x:auto}
 .lg{flex:1;min-width:58px;padding:7px 4px;border-radius:12px;background:var(--card);border:1px solid var(--line);font-size:13px;text-align:center;white-space:nowrap}
 .lg b{display:block;font-size:18px;line-height:1.2}
+.lg .lp,.hero .pet{display:none}
 .lg.on{background:var(--ac);color:#062033;border-color:var(--ac);font-weight:700}
 main{max-width:1100px;margin:0 auto;padding:14px}
 .card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px;margin-bottom:12px}
@@ -110,7 +111,7 @@ input[type=range]{width:100%}
 </head>
 <body>
 <header>
-  <div class="top"><h1>🌏 ゼロから5言語</h1><a class="home hidden" id="homeLink" href="#">← アカデミー</a></div>
+  <div class="top"><h1>🌏 ゼロから4言語</h1><a class="home hidden" id="homeLink" href="#">← アカデミー</a></div>
   <div class="langs" id="langs"></div>
 </header>
 <main id="view"></main>
@@ -126,7 +127,7 @@ input[type=range]{width:100%}
 <script>
 (function(){
 const KEY="polyglot_v1";
-const L=window.PG_LANGS, U=window.PG_UNITS, P=window.PG_PHRASES, SND=window.PG_SOUNDS;
+const LA=window.PG_LANGS, L=LA.filter(l=>l.id!=="en"), U=window.PG_UNITS, P=window.PG_PHRASES, SND=window.PG_SOUNDS;
 const INTERVALS=[0,1,3,7,14,30,60,120]; // 箱ごとの次の復習（日）
 const $=s=>document.querySelector(s);
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
@@ -139,11 +140,11 @@ function load(){ try{ S=JSON.parse(localStorage.getItem(KEY)||"null"); }catch(e)
   S=Object.assign({v:1,lang:null,newPerDay:5,cards:{},days:{},talk:{},custom:[]},S||{}); if(!Array.isArray(S.custom)) S.custom=[]; }
 function save(){ localStorage.setItem(KEY,JSON.stringify(S)); }
 load();
-if(!S.lang) S.lang=suggestLang();
+if(!S.lang||!L.some(l=>l.id===S.lang)) S.lang=suggestLang();
 
-function suggestLang(){ // 月英 火中 水台 木西 金独 土日は自由（復習が多い言語）
-  const d=new Date().getDay(); const m={1:"en",2:"zh",3:"tw",4:"es",5:"de"}; if(m[d]) return m[d];
-  let best="en",n=-1; L.forEach(l=>{ const c=dueList(l.id).length; if(c>n){n=c;best=l.id;} }); return best; }
+function suggestLang(){ // 月中 火台 水西 木独 金土日は復習が多い言語
+  const d=new Date().getDay(); const m={1:"zh",2:"tw",3:"es",4:"de"}; if(m[d]) return m[d];
+  let best="zh",n=-1; L.forEach(l=>{ const c=dueList(l.id).length; if(c>n){n=c;best=l.id;} }); return best; }
 const lang=()=>L.find(l=>l.id===S.lang);
 const cid=(lg,p)=>lg+":"+p.id;
 function card(lg,p){ return S.cards[cid(lg,p)]; }
@@ -165,7 +166,7 @@ function pickVoice(code){ const lc=code.toLowerCase(), pre=lc.split("-")[0];
   return voices.find(v=>v.lang.toLowerCase().replace("_","-")===lc && /google|siri|enhanced|premium|natural/i.test(v.name))
     || voices.find(v=>v.lang.toLowerCase().replace("_","-")===lc)
     || voices.find(v=>v.lang.toLowerCase().startsWith(pre) && !(pre==="zh" && /hk|tw|yue/i.test(v.lang))) || null; }
-function speak(text,lgId,slow){ const l=L.find(x=>x.id===lgId); if(!l||!l.tts||!("speechSynthesis" in window)) return false;
+function speak(text,lgId,slow){ const l=LA.find(x=>x.id===lgId); if(!l||!l.tts||!("speechSynthesis" in window)) return false;
   speechSynthesis.cancel(); const u=new SpeechSynthesisUtterance(text.replace(/＿+|_+/g,lgId==="zh"?"……":", ")); u.lang=l.tts;
   const v=pickVoice(l.tts); if(v) u.voice=v; u.rate=slow?0.6:0.95; speechSynthesis.speak(u); return true; }
 function speakP(p,lg,slow){ if(!speak(p[lg][0],lg,slow)) toast("台湾語は読み上げ音声がありません。台羅を見ながら声に出してみよう"); }
@@ -182,7 +183,7 @@ function score(heard,target,lg){ const a=norm(heard,lg), b=norm(target,lg); if(!
     const d=lev(aw,bw); return Math.max(0,1-d/Math.max(aw.length,bw.length)); }
   return Math.max(0,1-lev(a,b)/Math.max(a.length,b.length)); }
 let rec=null;
-function listen(p,lg,outEl,btn){ const l=L.find(x=>x.id===lg);
+function listen(p,lg,outEl,btn){ const l=LA.find(x=>x.id===lg);
   if(!SR||!l.sr){ outEl.innerHTML='<span class="heard">'+(l.sr?"このブラウザは音声認識に対応していません（Chrome か Safari で開くと使えます）":"台湾語は音声認識がありません。声に出したら自分で判定してOK")+'</span>'; return; }
   if(rec){ try{ rec.abort(); }catch(e){} rec=null; }
   speechSynthesis&&speechSynthesis.cancel();
@@ -202,11 +203,11 @@ function listen(p,lg,outEl,btn){ const l=L.find(x=>x.id===lg);
 let tab="today", session=null, pendingReload=false;
 function toast(t){ const el=$("#toast"); el.textContent=t; el.classList.add("show"); clearTimeout(toast.t); toast.t=setTimeout(()=>el.classList.remove("show"),2600); }
 function renderLangs(){ $("#langs").innerHTML=L.map(l=>{ const d=dueList(l.id).length;
-  return '<button class="lg'+(l.id===S.lang?" on":"")+'" data-lg="'+l.id+'"><b>'+l.flag+'</b>'+l.short+(d?" ・"+d:"")+'</button>'; }).join(""); }
+  return '<button class="lg'+(l.id===S.lang?" on":"")+'" data-lg="'+l.id+'" style="--c:'+l.color+'"><b>'+l.flag+'</b><em class="lp">'+l.pet+'</em>'+l.short+(d?" ・"+d:"")+'</button>'; }).join(""); }
 $("#langs").onclick=e=>{ const b=e.target.closest("[data-lg]"); if(!b) return; if(session&&!confirm("今の練習をやめて言語を切り替えますか？")) return;
   session=null; S.lang=b.dataset.lg; save(); render(); };
 $("#nav").onclick=e=>{ const b=e.target.closest("[data-tab]"); if(!b) return; tab=b.dataset.tab; render(); };
-function render(){ renderLangs(); document.querySelectorAll("#nav button").forEach(b=>b.classList.toggle("on",b.dataset.tab===tab));
+function render(){ document.body.dataset.lg=S.lang; document.documentElement.style.setProperty("--lc",lang().color); renderLangs(); document.querySelectorAll("#nav button").forEach(b=>b.classList.toggle("on",b.dataset.tab===tab));
   if(rec){ try{rec.abort();}catch(e){} }
   $("#view").onclick=null; shadowStop=true;
   ({today:session?renderSession:renderToday,list:renderList,talk:renderTalk,sound:renderSound,method:renderMethod})[tab](); window.scrollTo(0,0); }
@@ -218,7 +219,7 @@ function renderToday(){ const l=lang(), due=dueList(l.id).length, nw=Math.min(ne
     const fl=x?Object.keys(x).map(k=>L.find(q=>q.id===k)).filter(Boolean).map(q=>q.flag).join(""):""; wk.push('<div><i class="'+(x?"done":"")+'">'+(x?"✓":"")+'</i>'+"日月火水木金土"[dd.getDay()]+'<br>'+fl+'</div>'); }
   const sug=suggestLang(), sl=L.find(x=>x.id===sug);
   $("#view").innerHTML=`<div class="grid2"><div>
-  <div class="card"><h2>${l.flag} 今日の${l.name}</h2>
+  <div class="card hero"><div class="pet">${l.pet}</div><h2>${l.flag} 今日の${l.name}</h2>
     <div class="stats"><div class="stat"><b>${due}</b><span>復習</span></div><div class="stat"><b>${nw}</b><span>新しいフレーズ</span></div><div class="stat"><b>${streak()}</b><span>連続日数</span></div></div>
     <button class="btn pri big" id="go" ${due+nw?"":"disabled"}>${due+nw?"▶ はじめる（約"+Math.max(3,Math.round(due*0.5+nw*1.5))+"分）":"今日の分は完了 🎉"}</button>
     <p class="sub" style="margin:10px 0 0">${due+nw?"復習 → 新しいフレーズ → 最後にまとめて思い出すテスト、の順で進みます。":"「話す」タブのひとりごと練習で、覚えたフレーズを使ってみよう。"+(newList(l.id).length?" もっと進めたい日は下の「新しいフレーズを追加」も。":"")}</p>
@@ -228,7 +229,7 @@ function renderToday(){ const l=lang(), due=dueList(l.id).length, nw=Math.min(ne
     <p class="sub" style="margin:10px 0 0">${l.name}：覚え始め ${learned} / ${AL.length}　定着（2週間以上あけて言えた）${mastered}</p></div>
   </div><div>
   <div class="card"><h2>おすすめの回し方</h2>
-    <p class="sub">1日1言語に集中して、曜日で回すのがおすすめ（同じ日に似た言語を混ぜると取り違えやすい）。<br>月：英語　火：中国語　水：台湾語　木：スペイン語　金：ドイツ語　土日：復習が多い言語</p>
+    <p class="sub">1日1言語に集中して、曜日で回すのがおすすめ（同じ日に似た言語を混ぜると取り違えやすい）。<br>月：中国語　火：台湾語　水：スペイン語　木：ドイツ語　金土日：復習が多い言語（英語はDさんの教材で）</p>
     ${sug!==l.id?'<button class="btn" id="sug">今日のおすすめ：'+sl.flag+" "+sl.name+" に切り替え</button>":'<p class="sub">✓ 今日のおすすめの言語です</p>'}
   </div>
   <div class="card"><h2>設定</h2>
@@ -318,11 +319,11 @@ let listMode="one";
 function renderList(){ const l=lang();
   const body=U.map(u=>{ const items=P.filter(p=>p.u===u.id).map(p=>{ const c=card(l.id,p);
       const lv=!c?'<span class="lv">未</span>':c.box>=4?'<span class="lv l2">定着</span>':'<span class="lv l1">練習中</span>';
-      if(listMode==="all") return `<div class="ph" data-cmp="${p.id}"><div class="m"><div class="t" style="font-size:15px">${esc(p.ja)}</div></div><span class="sub">5言語 ▾</span></div><div class="cmp hidden" id="cmp_${p.id}">${L.map(x=>`<div><span>${x.flag} <b>${esc(p[x.id][0])}</b>${p[x.id][1]?' <span class="rd" style="font-size:13px">'+esc(p[x.id][1])+'</span>':""}</span>${x.tts?`<button class="play" data-say="${p.id}" data-lg="${x.id}">▶</button>`:""}</div>`).join("")}</div>`;
+      if(listMode==="all") return `<div class="ph" data-cmp="${p.id}"><div class="m"><div class="t" style="font-size:15px">${esc(p.ja)}</div></div><span class="sub">比べる ▾</span></div><div class="cmp hidden" id="cmp_${p.id}">${LA.map(x=>`<div><span>${x.flag} <b>${esc(p[x.id][0])}</b>${p[x.id][1]?' <span class="rd" style="font-size:13px">'+esc(p[x.id][1])+'</span>':""}</span>${x.tts?`<button class="play" data-say="${p.id}" data-lg="${x.id}">▶</button>`:""}</div>`).join("")}</div>`;
       return `<div class="ph"><div class="m"><div class="j">${esc(p.ja)}</div><div class="t">${esc(p[l.id][0])}</div>${p[l.id][1]?'<div class="r">'+esc(p[l.id][1])+'</div>':""}</div>${lv}${l.tts?`<button class="play" data-say="${p.id}" data-lg="${l.id}">▶</button>`:""}</div>`; }).join("");
     return `<div class="card unit"><h3>${u.icon} ${u.title}</h3>${items}</div>`; }).join("");
-  $("#view").innerHTML=`<div class="seg"><button data-m="one" class="${listMode==="one"?"on":""}">${l.flag} ${l.name}</button><button data-m="all" class="${listMode==="all"?"on":""}">🌏 5言語で比べる</button></div>
-   ${listMode==="all"?'<p class="sub">同じ意味を5言語で並べると、似ている所（スペイン語とドイツ語と英語、中国語と台湾語）が見えて覚えやすくなる。タップで開く。</p>':""}
+  $("#view").innerHTML=`<div class="seg"><button data-m="one" class="${listMode==="one"?"on":""}">${l.flag} ${l.name}</button><button data-m="all" class="${listMode==="all"?"on":""}">🌏 英語も並べて比べる</button></div>
+   ${listMode==="all"?'<p class="sub">同じ意味を英語も入れて並べると、似ている所（スペイン語・ドイツ語と英語、中国語と台湾語）が見えて覚えやすくなる。タップで開く。</p>':""}
    ${listMode==="one"?myCard(l):""}
    <div class="unitgrid">${body}</div>
    <div class="card"><h2>🎧 まとめて聞く（シャドーイング用）</h2><p class="sub">覚え始めたフレーズを順に読み上げます。各フレーズの後に間があるので、そこで影のように続けて言う。</p>
@@ -349,9 +350,9 @@ function myCard(l){ const my=mine(l.id), needR=l.id==="zh"||l.id==="tw";
     return `<div class="ph"><div class="m"><div class="j">${esc(p.ja)}${p.src?' ・ '+esc(p.src):""}</div><div class="t">${esc(p[l.id][0])}</div>${p[l.id][1]?'<div class="r">'+esc(p[l.id][1])+'</div>':""}</div>${lv}${l.tts?`<button class="play" data-say="${p.id}" data-lg="${l.id}">▶</button>`:""}<button class="play" data-del="${p.id}" title="消す">✕</button></div>`; }).join("");
   return `<div class="card"><h2>⭐ じぶんのフレーズ（${l.name}）</h2>
    <p class="sub">教材や動画で出会った言い回しを入れておくと、毎日の復習・思い出すテスト・マイク判定にそのまま入ります。</p>
-   <input class="inp" id="myJa" placeholder="日本語の意味（例：なんとかなるよ）">
-   <input class="inp" id="myT" placeholder="${l.name}（例：${l.id==="en"?"It'll work out.":"…"}）" lang="${l.tts||"zh-TW"}">
-   ${needR?`<input class="inp" id="myR" placeholder="${l.id==="zh"?"拼音（なくてもOK）":"台羅（なくてもOK）"}">`:""}
+   <input class="inp" id="myJa" placeholder="日本語の意味（例：${l.ex[0]}）">
+   <input class="inp" id="myT" placeholder="${l.name}（例：${l.ex[1]}）" lang="${l.tts||"zh-TW"}">
+   ${needR?`<input class="inp" id="myR" placeholder="${l.id==="zh"?"拼音":"台羅"}（例：${l.ex[2]}・なくてもOK）">`:""}
    <input class="inp" id="mySrc" placeholder="メモ・出典（例：YouTubeの〇〇）">
    <button class="btn pri" id="addMy">＋ 追加</button>
    ${rows?'<div style="margin-top:12px">'+rows+'</div>':""}</div>`; }

@@ -2,11 +2,11 @@
    1行 = 同じ日本語を5言語で。zh=簡体字+拼音 / tw=台湾語(台語)の漢字+台羅(Tâi-lô)
    note は言語ごとの補足（男女で形が変わる など） */
 window.PG_LANGS = [
-  { id:"en", name:"英語",   short:"EN", flag:"🇺🇸", tts:"en-US", sr:"en-US" },
-  { id:"zh", name:"中国語", short:"中", flag:"🇨🇳", tts:"zh-CN", sr:"zh-CN" },
-  { id:"tw", name:"台湾語", short:"台", flag:"🇹🇼", tts:null,    sr:null },
-  { id:"es", name:"スペイン語", short:"ES", flag:"🇪🇸", tts:"es-ES", sr:"es-ES" },
-  { id:"de", name:"ドイツ語", short:"DE", flag:"🇩🇪", tts:"de-DE", sr:"de-DE" }
+  { id:"en", name:"英語",   short:"EN", flag:"🇺🇸", pet:"🗽", color:"#5ec8ff", ex:["問題ないよ","No problem."], tts:"en-US", sr:"en-US" },
+  { id:"zh", name:"中国語", short:"中", flag:"🇨🇳", pet:"🐼", color:"#ff7a93", ex:["問題ないよ","没问题。","méi wèntí"], tts:"zh-CN", sr:"zh-CN" },
+  { id:"tw", name:"台湾語", short:"台", flag:"🇹🇼", pet:"🧋", color:"#3cc4a6", ex:["問題ないよ","無問題。","Bô būn-tê."], tts:null,    sr:null },
+  { id:"es", name:"スペイン語", short:"ES", flag:"🇪🇸", pet:"🌞", color:"#ffa630", ex:["問題ないよ","No pasa nada."], tts:"es-ES", sr:"es-ES" },
+  { id:"de", name:"ドイツ語", short:"DE", flag:"🇩🇪", pet:"🥨", color:"#7b8cff", ex:["問題ないよ","Kein Problem."], tts:"de-DE", sr:"de-DE" }
 ];
 
 window.PG_UNITS = [
