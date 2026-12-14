@@ -112,6 +112,11 @@ input[type=range]{width:100%;accent-color:var(--lc)}
 .ear{text-align:center;padding:18px 8px;background:color-mix(in srgb,var(--lc) 10%,#fff);border-radius:22px;margin:6px 0 12px}
 .earic{font-size:54px;animation:bob 2s ease-in-out infinite}
 .peek{font-size:13px;padding:8px 14px;margin:6px 0}
+.vbox{display:flex;gap:12px;align-items:center;background:color-mix(in srgb,var(--vc) 12%,#fff);border-radius:20px;padding:12px;margin-bottom:8px}
+.vpet{font-size:40px;flex:none;animation:bob 2.4s ease-in-out infinite}.vt{font-weight:800;color:var(--vc)}
+a.btn{text-decoration:none;display:inline-block}
+.vcard a.t{word-break:break-all}
+details summary{cursor:pointer}
 .chips{display:flex;flex-wrap:wrap;gap:6px;margin:4px 0 10px}
 .chip{padding:7px 12px;border-radius:999px;background:var(--card2);font-size:13px;color:var(--sub)}
 .chip.on{background:var(--lc);color:#fff;font-weight:700}
@@ -285,6 +290,7 @@ function renderToday(){ const l=lang(), due=dueList(l.id).length, nw=Math.min(ne
     <p class="sub" style="margin:10px 0 0">${due+nw?"復習 → 新しいフレーズ → 最後にまとめて思い出すテスト、の順で進みます。":"「話す」タブのひとりごと練習で、覚えたフレーズを使ってみよう。"+(newList(l.id).length?" もっと進めたい日は下の「新しいフレーズを追加」も。":"")}</p>
     ${!(due+nw)&&newList(l.id).length?'<button class="btn" id="more" style="margin-top:10px">＋ 新しいフレーズを3つ追加</button>':""}
   </div>
+  ${videoCard()}
   ${convCard(l)}
   ${l.tts?`<div class="card"><h2>🎧 まず耳から（聞き流し）</h2>
     <p class="sub">日本語の意味 → ${l.name} → 間 → ゆっくりもう一度、の順に流れます。新しいフレーズは覚える前に先に聞いておくと、音から入れます。家事や移動中にどうぞ。</p>
@@ -309,7 +315,7 @@ function renderToday(){ const l=lang(), due=dueList(l.id).length, nw=Math.min(ne
     <p class="sub">PCとスマホの記録は、アカデミーで同期を設定済みなら自動でそろいます。</p>
   </div></div></div>`;
   const go=$("#go"); if(go) go.onclick=startSession;
-  $("#mix").onclick=startMix; const cg=$("#cgo"); if(cg) cg.onclick=()=>{ tab="conv"; render(); };
+  $("#mix").onclick=startMix; bindVideo(); const cg=$("#cgo"); if(cg) cg.onclick=()=>{ tab="conv"; render(); };
   if(l.tts){ const wj=()=>$("#lsJa").checked; $("#lsJa").onchange=()=>{ S.lsJa=wj(); save(); };
     $("#lsNew").onclick=()=>shadowAll(l,newList(l.id).slice(0,S.newPerDay),wj(),"予習");
     $("#lsOld").onclick=()=>shadowAll(l,null,wj(),"復習");
@@ -475,6 +481,44 @@ function myCard(l){ const my=mine(l.id), needR=l.id==="zh"||l.id==="tw"||l.id===
    <input class="inp" id="mySrc" placeholder="メモ・出典（例：YouTubeの〇〇）">
    <button class="btn pri" id="addMy">＋ 追加</button>
    ${rows?'<div style="margin-top:12px">'+rows+'</div>':""}</div>`; }
+
+/* 今日の動画：毎日おまかせで1本。言語はランダム（または今日の言語）、目的は会話・発音・しくみ */
+const VD=window.PG_VIDEO;
+const rnd=a=>a[Math.floor(Math.random()*a.length)];
+function ytSearch(q){ return "https://www.youtube.com/results?search_query="+encodeURIComponent(q); }
+function okYT(u){ return /^https:\/\/(www\.|m\.)?(youtube\.com|youtu\.be)\//.test(u); }
+function hasLogic(lg){ return U.some(u=>(window.PG_LOGIC[lg]||{})[u.id]&&!unitLeft(lg,u.id)); }
+function videoPick(force){ const t=today();
+  if(!force&&S.vid&&S.vid.date===t&&(S.vidMode!=="today"||S.vid.lg===S.lang)) return S.vid;
+  const lg=S.vidMode==="today"?S.lang:rnd(L.map(l=>l.id)), V=VD[lg], l=LA.find(x=>x.id===lg);
+  const favs=(S.favVid||[]).filter(x=>x&&!x.del&&x.lg===lg);
+  if(favs.length&&Math.random()<.4){ const f=rnd(favs); S.vid={date:t,lg,purpose:"fav",url:f.url,label:f.title||"お気に入りの動画"}; save(); return S.vid; }
+  const ps=["conv","conv","conv","sound"]; if(hasLogic(lg)) ps.push("logic");
+  const purpose=rnd(ps); let q;
+  if(purpose==="conv"){ const c=convToday(lg), kw=VD.kw[c.id];
+    q=rnd([`${V.ja} ${kw[0]} 会話 初心者`,`${V.en} ${kw[1]} conversation for beginners`,`${rnd(V.ch)} ${kw[1]}`]); }
+  else q=rnd(V.extra[purpose]);
+  S.vid={date:t,lg,purpose,url:ytSearch(q),label:q}; save(); return S.vid; }
+const PURP={conv:"会話に慣れる",sound:"発音・音",logic:"しくみ（文法）",fav:"お気に入り"};
+function videoCard(){ const v=videoPick(), l=LA.find(x=>x.id===v.lg), seen=((S.vidLog||{})[today()]||0);
+  return `<div class="card vcard" style="--vc:${l.color}"><h2>🎬 今日の動画</h2>
+    <div class="vbox"><div class="vpet">${l.pet}</div><div><div class="vt">${l.name}・${PURP[v.purpose]}</div><div class="sub">${esc(v.label)}</div></div></div>
+    <p class="sub">${v.purpose==="conv"?"今の会話（"+esc(convToday(v.lg).title)+"）と同じ場面。字幕なし→字幕あり、と2回見るのがおすすめ。":v.purpose==="sound"?"音の出し方を目と耳で。見たら発音タブのボタンでまねしてみよう。":v.purpose==="logic"?"しくみを読んだユニットの文法。音で慣れたあとなので入りやすい。":"自分で選んだ動画。"}「わかる所が半分くらい」の動画が一番効きます。</p>
+    <div class="row"><a class="btn pri" id="vgo" href="${esc(v.url)}" target="_blank" rel="noopener">▶ YouTubeで開く</a><button class="btn" id="vre">🎲 ほかの</button><button class="btn" id="vok">✓ 見た${seen?"（今日"+seen+"本）":""}</button></div>
+    <div class="row" style="margin-top:8px"><label class="sub"><input type="radio" name="vm" value="rand" ${S.vidMode==="today"?"":"checked"}> 言語はおまかせ</label><label class="sub"><input type="radio" name="vm" value="today" ${S.vidMode==="today"?"checked":""}> 今の言語だけ</label></div>
+    <details class="sub" style="margin-top:8px"><summary>⭐ 気に入った動画・チャンネルを登録（おまかせに混ざります）</summary>
+      <input class="inp" id="fvU" placeholder="YouTubeのURL" style="margin-top:8px"><input class="inp" id="fvT" placeholder="メモ（例：Easy German 市場で買い物）">
+      <div class="row"><select class="inp" id="fvL" style="width:auto;margin:0">${L.map(x=>`<option value="${x.id}" ${x.id===S.lang?"selected":""}>${x.pet} ${x.name}</option>`).join("")}</select><button class="btn pri" id="fvA">＋ 登録</button></div>
+      ${(S.favVid||[]).filter(x=>x&&!x.del).map(x=>`<div class="ph"><div class="m"><div class="j">${LA.find(q=>q.id===x.lg).pet} ${esc(x.title||"")}</div><a class="t" style="font-size:13px" href="${esc(x.url)}" target="_blank" rel="noopener">${esc(x.url)}</a></div><button class="play" data-fvd="${x.id}">✕</button></div>`).join("")}
+    </details></div>`; }
+function bindVideo(){ const v=S.vid;
+  $("#vre").onclick=()=>{ videoPick(true); renderToday(); };
+  $("#vok").onclick=()=>{ const t=today(); S.vidLog=S.vidLog||{}; S.vidLog[t]=(S.vidLog[t]||0)+1; S.days[t]=S.days[t]||{}; S.days[t][v.lg]=S.days[t][v.lg]||{n:0,r:0}; save(); toast("おつかれさま！動画で覚えた言い回しは「フレーズ」の⭐じぶんのフレーズへ"); renderToday(); };
+  document.querySelectorAll("[name=vm]").forEach(r=>r.onchange=()=>{ S.vidMode=r.value; save(); videoPick(true); renderToday(); });
+  $("#fvA").onclick=()=>{ const u=$("#fvU").value.trim(); if(!okYT(u)){ toast("YouTubeのURLを貼ってください"); return; }
+    S.favVid=S.favVid||[]; S.favVid.push({id:"v"+Date.now().toString(36),lg:$("#fvL").value,url:u,title:$("#fvT").value.trim()}); save(); toast("登録しました"); renderToday(); };
+  document.querySelectorAll("[data-fvd]").forEach(b=>b.onclick=()=>{ const x=S.favVid.find(y=>y.id===b.dataset.fvd); if(x){ x.del=true; save(); renderToday(); } });
+}
 
 /* 今日の会話：耳から（文字なし→日本語→文字）。1本を3回聞いたら次へ */
 const CV=window.PG_CONVOS;

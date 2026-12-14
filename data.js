@@ -222,3 +222,14 @@ window.PG_CONVOS = [
   ["A","じゃあ、これをください。",{zh:["那我要这个。","nà wǒ yào zhège."],tw:["按呢我欲這个。","Án-ne guá beh tsit-ê."],es:["Entonces, quiero esto."],de:["Dann nehme ich das."],ko:["그럼 이거 주세요.","geureom igeo juseyo."]}]
  ]}
 ];
+
+/* 今日の動画：YouTube検索のおまかせ。動画IDは時間がたつと消えるので「検索ことば」で持つ。
+   ch＝定番の学習チャンネル名（検索に混ぜる）。kw＝会話の場面ごとの言い方 */
+window.PG_VIDEO = {
+  kw:{ c1:["あいさつ","greetings"], c2:["自己紹介","introduce yourself"], c3:["道をたずねる","asking for directions"], c4:["レストラン","at a restaurant"], c5:["日常会話","small talk"], c6:["買い物","shopping"] },
+  zh:{ en:"Chinese", ja:"中国語", ch:["Mandarin Corner","Easy Mandarin","ChinesePod"], extra:{ sound:["中国語 声調 練習 初心者","Mandarin tones practice beginner"], logic:["中国語 文法 初心者 わかりやすく"] } },
+  tw:{ en:"Taiwanese Hokkien", ja:"台湾語", ch:["台語 教學","台語 會話"], extra:{ sound:["台語 聲調 變調 教學","台湾語 発音 入門"], logic:["台湾語 入門 文法"] } },
+  es:{ en:"Spanish", ja:"スペイン語", ch:["Dreaming Spanish","Easy Spanish"], extra:{ sound:["スペイン語 発音 初心者","Spanish pronunciation beginner"], logic:["スペイン語 文法 初心者 ser estar"] } },
+  de:{ en:"German", ja:"ドイツ語", ch:["Easy German","Nicos Weg"], extra:{ sound:["ドイツ語 発音 初心者","German pronunciation umlaut beginner"], logic:["ドイツ語 文法 初心者 わかりやすく"] } },
+  ko:{ en:"Korean", ja:"韓国語", ch:["Talk To Me In Korean","韓国語 聞き流し 初心者"], extra:{ sound:["ハングル 読み方 初心者","Korean pronunciation batchim"], logic:["韓国語 文法 初心者 わかりやすく"] } }
+};
