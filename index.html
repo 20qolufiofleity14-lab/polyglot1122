@@ -117,6 +117,7 @@ input[type=range]{width:100%;accent-color:var(--lc)}
 a.btn{text-decoration:none;display:inline-block}
 .vcard a.t{word-break:break-all}
 details summary{cursor:pointer}
+.flow{background:color-mix(in srgb,var(--lc) 10%,#fff);border-radius:20px;padding:12px 14px;margin:8px 0}
 .chips{display:flex;flex-wrap:wrap;gap:6px;margin:4px 0 10px}
 .chip{padding:7px 12px;border-radius:999px;background:var(--card2);font-size:13px;color:var(--sub)}
 .chip.on{background:var(--lc);color:#fff;font-weight:700}
@@ -274,7 +275,7 @@ $("#langs").onclick=e=>{ const b=e.target.closest("[data-lg]"); if(!b) return; i
 $("#nav").onclick=e=>{ const b=e.target.closest("[data-tab]"); if(!b) return; tab=b.dataset.tab; render(); };
 function render(){ document.body.dataset.lg=S.lang; document.documentElement.style.setProperty("--lc",lang().color); renderLangs(); document.querySelectorAll("#nav button").forEach(b=>b.classList.toggle("on",b.dataset.tab===tab));
   if(rec){ try{rec.abort();}catch(e){} }
-  $("#view").onclick=null; shadowStop=true;
+  $("#view").onclick=null; shadowStop=true; if(!(tab==="conv"&&conv.flow)){ conv.flow=false; }
   ({today:session?renderSession:renderToday,conv:renderConv,list:renderList,talk:renderTalk,sound:renderSound,method:renderMethod})[tab](); window.scrollTo(0,0); }
 
 /* 今日 */
@@ -534,26 +535,44 @@ function renderConv(){ const l=lang(); if(!conv.id||!CV.find(c=>c.id===conv.id))
   $("#view").innerHTML=`<div class="card"><h2>💬 ${l.pet} ${l.name}の会話</h2>
     <div class="chips">${CV.map(x=>{ const k=convCount(l.id,x); return `<button class="chip${x.id===c.id?" on":""}" data-cv="${x.id}">${esc(x.title)}${k?" ・"+k:""}</button>`; }).join("")}</div>
     <p class="sub">${l.tts?"① 文字なしで聞く → ② 日本語を出して聞く → ③ 文字を出して、まねして言う（シャドーイング）。わからなくても止めずに、音とリズムをそのまま入れる。":"台湾語は音声がないので、台羅を見ながら声に出して読む（A・Bの役になりきって）。"}</p>
-    ${l.tts?`<div class="row"><button class="btn pri" id="cplay">▶ 再生</button><button class="btn" id="cslow">🐢 ゆっくり</button><button class="btn" id="cstop">■</button></div>`:""}
+    ${l.tts?`<div class="flow"><div class="row" style="justify-content:space-between"><b>🔁 全部続けて流す</b><span class="sub" id="flowSt">${conv.flow?"流しています…":"6本をつなげてくり返し"}</span></div>
+      <div class="row" style="margin:8px 0"><span class="sub">日本語：</span>${[["none","なし"],["first","最初の1周だけ"],["each","毎回"]].map(([v,t])=>`<label class="sub"><input type="radio" name="fj" value="${v}" ${(S.flowJa||"first")===v?"checked":""}> ${t}</label>`).join("")}</div>
+      <button class="btn pri big" id="flow">${conv.flow?"■ 止める":"▶ 流しはじめる"}</button></div>
+      <div class="sub" style="margin:10px 0 6px">1本ずつ聞く：</div>
+      <div class="row"><button class="btn pri" id="cplay">▶ 再生</button><button class="btn" id="cslow">🐢 ゆっくり</button><button class="btn" id="cstop">■</button></div>`:""}
     ${eo?`<div class="row" style="margin-top:8px"><button class="btn" id="cja">${showJa?"日本語を隠す":"日本語を出す"}</button><button class="btn" id="ctx">${showTx?"文字を隠す":"文字を出す"}</button></div>`:""}
     <div class="sub" style="margin-top:8px">聞いた回数：${n} 回</div></div>
   <div class="card bub">${c.lines.map((ln,i)=>{ const t=ln[2][l.id]; return `<div class="bl ${ln[0]==="A"?"a":"b"}" data-ln="${i}"><div class="who">${ln[0]==="A"?"🙂":l.pet}</div><div class="bb">
      ${showTx?`<div class="t">${esc(t[0])}</div>${t[1]?'<div class="r">'+esc(t[1])+'</div>':""}`:'<div class="t">🎧 ・・・</div>'}${showJa?'<div class="j">'+esc(ln[1])+'</div>':""}</div></div>`; }).join("")}
     ${!l.tts?'<button class="btn pri big" id="cdone" style="margin-top:10px">読めた（1回）</button>':""}</div>`;
-  document.querySelectorAll("[data-cv]").forEach(b=>b.onclick=()=>{ shadowStop=true; speechSynthesis.cancel(); conv.id=b.dataset.cv; conv.ja=false; conv.tx=false; renderConv(); });
+  document.querySelectorAll("[data-cv]").forEach(b=>b.onclick=()=>{ conv.flow=false; shadowStop=true; speechSynthesis.cancel(); conv.id=b.dataset.cv; conv.ja=false; conv.tx=false; renderConv(); });
   if(eo){ $("#cja").onclick=()=>{ conv.ja=!showJa; renderConv(); }; $("#ctx").onclick=()=>{ conv.tx=!showTx; renderConv(); }; }
-  if(l.tts){ $("#cplay").onclick=()=>playConv(l,c,.92); $("#cslow").onclick=()=>playConv(l,c,.65); $("#cstop").onclick=()=>{ shadowStop=true; speechSynthesis.cancel(); }; }
+  if(l.tts){ document.querySelectorAll("[name=fj]").forEach(r=>r.onchange=()=>{ S.flowJa=r.value; save(); });
+    $("#flow").onclick=()=>{ if(conv.flow){ conv.flow=false; shadowStop=true; speechSynthesis.cancel(); renderConv(); } else playFlow(l); };
+    $("#cplay").onclick=()=>playConv(l,c,.92); $("#cslow").onclick=()=>playConv(l,c,.65); $("#cstop").onclick=()=>{ shadowStop=true; speechSynthesis.cancel(); }; }
   const cd=$("#cdone"); if(cd) cd.onclick=()=>{ convDone(l.id,c); renderConv(); };
 }
 function convDone(lg,c){ S.conv=S.conv||{}; S.conv[lg+":"+c.id]=(S.conv[lg+":"+c.id]||0)+1; const t=today(); S.days[t]=S.days[t]||{}; S.days[t][lg]=S.days[t][lg]||{n:0,r:0}; save(); }
-async function playConv(l,c,rate){ shadowStop=false; speechSynthesis.cancel(); const vs=pickVoices(l.tts);
+/* 流し続ける：その言語の会話を全部つなげてループ。止めるまで続く */
+async function playFlow(l){ conv.flow=true; let round=0;
+  while(conv.flow&&tab==="conv"&&S.lang===l.id){
+    for(let k=0;k<CV.length;k++){ if(!conv.flow||tab!=="conv"||S.lang!==l.id) break;
+      conv.id=CV[k].id; renderConv(); const st=$("#flowSt"); if(st) st.textContent=(round+1)+"周目・"+(k+1)+"/"+CV.length+"本";
+      const fj=S.flowJa||"first", ja=fj==="each"||(fj==="first"&&round===0);
+      await playConv(l,CV[k],.92,{flow:true,ja}); if(shadowStop&&!conv.flow) break; await wait(1500); }
+    round++; }
+  conv.flow=false; if(tab==="conv") renderConv(); }
+async function playConv(l,c,rate,opt){ opt=opt||{}; shadowStop=false; speechSynthesis.cancel(); const vs=pickVoices(l.tts);
   const va=vs[0]||pickVoice(l.tts), vb=vs[1]||va;
   for(let i=0;i<c.lines.length;i++){ if(shadowStop) return; const ln=c.lines[i];
     document.querySelectorAll(".bl").forEach(e=>e.classList.toggle("now",+e.dataset.ln===i));
+    const cur=document.querySelector('.bl[data-ln="'+i+'"]'); if(cur&&opt.flow) cur.scrollIntoView({block:"center",behavior:"smooth"});
+    if(opt.ja){ await say1(ln[1].replace(/（(.*?)）/g,(m,x)=>/[／\/]/.test(x)?"":x),"ja-JP",1.1); await wait(300); if(shadowStop) return; }
     await new Promise(res=>{ const u=new SpeechSynthesisUtterance(ln[2][l.id][0]); u.lang=l.tts; const v=ln[0]==="A"?va:vb; if(v) u.voice=v;
       u.rate=rate; u.pitch=(ln[0]==="B"&&va===vb)?1.35:1; let d=false; const fin=()=>{ if(!d){ d=true; res(); } }; u.onend=fin; u.onerror=fin; setTimeout(fin,15000); speechSynthesis.speak(u); });
     await wait(700); }
   document.querySelectorAll(".bl").forEach(e=>e.classList.remove("now"));
+  if(!shadowStop&&opt.flow){ convDone(l.id,c); return; }
   if(!shadowStop){ convDone(l.id,c); const n=convCount(l.id,c); toast(n>=3?"3回聞けた！次の会話へ進めます":"あと"+(3-n)+"回"); if(tab==="conv") renderConv(); } }
 
 /* 話す：4/3/2（60→45→30秒）ひとりごと */
