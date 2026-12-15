@@ -233,3 +233,33 @@ window.PG_VIDEO = {
   de:{ en:"German", ja:"ドイツ語", ch:["Easy German","Nicos Weg"], extra:{ sound:["ドイツ語 発音 初心者","German pronunciation umlaut beginner"], logic:["ドイツ語 文法 初心者 わかりやすく"] } },
   ko:{ en:"Korean", ja:"韓国語", ch:["Talk To Me In Korean","韓国語 聞き流し 初心者"], extra:{ sound:["ハングル 読み方 初心者","Korean pronunciation batchim"], logic:["韓国語 文法 初心者 わかりやすく"] } }
 };
+
+/* 放置サバイバル：街に放り出されて、聞こえた言葉と状況から推測して用事を済ませる
+   step: {t:"hear", who, say, ja, q, opts:[日本語], a} … 文字なしで聞いて意味を推測
+         {t:"say", ja(状況), opts:[[本文,日本語]], a} … 返事を音だけで選んで、声に出す */
+window.PG_SURVIVE = {
+  de:{ city:"ベルリン", icon:"🇩🇪", missions:[
+    { id:"de1", title:"空港から電車へ", scene:"ベルリンの空港駅。券売機の前で固まっていたら、駅員さんが話しかけてきた。", steps:[
+      {t:"hear", who:"駅員", say:"Hallo! Kann ich Ihnen helfen?", ja:"こんにちは！お手伝いしましょうか？", q:"何て言われた？", opts:["手伝いましょうか？","切符を見せてください","ここは禁煙です"], a:0},
+      {t:"say", ja:"「はい、お願いします。中央駅まで1枚」と言いたい", opts:[["Ja, bitte. Ein Ticket zum Hauptbahnhof.","はい、お願いします。中央駅まで1枚"],["Nein, danke. Ich bin müde.","いいえ結構です。疲れています"],["Wo ist die Toilette?","トイレはどこですか？"]], a:0},
+      {t:"hear", who:"駅員", say:"Das macht vier Euro.", ja:"4ユーロです。", q:"いくら？", opts:["4ユーロ","14ユーロ","40ユーロ"], a:0},
+      {t:"hear", who:"駅員", say:"Gleis zwei. Gute Reise!", ja:"2番線です。よい旅を！", q:"何番線？", opts:["1番線","2番線","3番線"], a:1},
+      {t:"say", ja:"お礼を言って去る", opts:[["Danke schön! Tschüss!","ありがとう！さよなら！"],["Prost!","乾杯！"],["Ich habe Hunger.","お腹すいた"]], a:0}
+    ]},
+    { id:"de2", title:"ホテルにチェックイン", scene:"夜、ホテルのフロント。スタッフがにこっとこちらを見た。", steps:[
+      {t:"hear", who:"フロント", say:"Guten Abend! Haben Sie eine Reservierung?", ja:"こんばんは！ご予約はありますか？", q:"何を聞かれた？", opts:["予約はありますか？","パスポートはどこ？","朝ごはんは食べた？"], a:0},
+      {t:"say", ja:"「はい。名前はケンです」と答える", opts:[["Ja. Mein Name ist Ken.","はい。名前はケンです"],["Nein, das stimmt nicht.","いいえ、違います"],["Bis morgen!","また明日！"]], a:0},
+      {t:"hear", who:"フロント", say:"Zimmer vierzehn, im dritten Stock.", ja:"14号室、3階です。", q:"部屋番号は？", opts:["4号室","14号室","40号室"], a:1},
+      {t:"hear", who:"フロント", say:"Frühstück gibt es ab sieben Uhr.", ja:"朝食は7時からです。", q:"朝ごはんは何時から？", opts:["6時","7時","8時"], a:1},
+      {t:"say", ja:"「わかりました、ありがとう。おやすみなさい」", opts:[["Alles klar, danke. Gute Nacht!","わかりました、ありがとう。おやすみ！"],["Guten Morgen!","おはよう！"],["Noch einmal, bitte.","もう一度お願いします"]], a:0}
+    ]},
+    { id:"de3", title:"屋台でカリーヴルスト", scene:"街角の屋台。いい匂い。おじさんがこっちを見ている。", steps:[
+      {t:"hear", who:"屋台のおじさん", say:"Was möchten Sie?", ja:"何にしますか？", q:"何て言われた？", opts:["何にする？","どこから来たの？","お金ある？"], a:0},
+      {t:"say", ja:"カリーヴルストを1つ頼む", opts:[["Eine Currywurst, bitte.","カリーヴルストを1つ"],["Die Rechnung, bitte.","お会計を"],["Ich bin Arzt.","私は医者です"]], a:0},
+      {t:"hear", who:"屋台のおじさん", say:"Mit Pommes?", ja:"ポテトもつける？", q:"何を聞かれた？", opts:["ポテトもつける？","ここで食べる？","辛くする？"], a:0},
+      {t:"say", ja:"「はい、ぜひ」", opts:[["Ja, gern!","はい、ぜひ！"],["Nein, Entschuldigung.","いいえ、すみません"],["Wie heißt du?","名前は？"]], a:0},
+      {t:"hear", who:"屋台のおじさん", say:"Sechs Euro fünfzig.", ja:"6ユーロ50です。", q:"いくら？", opts:["5ユーロ60","6ユーロ50","16ユーロ"], a:1},
+      {t:"say", ja:"食べてひとこと", opts:[["Das ist lecker!","おいしい！"],["Das ist teuer!","高い！"],["Ich verstehe nicht.","わかりません"]], a:0}
+    ]}
+  ]}
+};

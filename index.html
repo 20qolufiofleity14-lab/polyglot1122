@@ -118,6 +118,17 @@ a.btn{text-decoration:none;display:inline-block}
 .vcard a.t{word-break:break-all}
 details summary{cursor:pointer}
 .flow{background:color-mix(in srgb,var(--lc) 10%,#fff);border-radius:20px;padding:12px 14px;margin:8px 0}
+.hp{color:#ff6b8a;font-size:20px;letter-spacing:2px}
+.scene{background:color-mix(in srgb,var(--lc) 10%,#fff);border-radius:18px;padding:14px;font-size:15px;line-height:1.7}
+.npc{display:flex;gap:10px;align-items:flex-end}.who2{font-size:40px}.bb2{flex:1;background:var(--card2);border-radius:20px;border-bottom-left-radius:6px;padding:12px 14px}
+.bb2 .t{font-size:20px;font-weight:800}.bb2 .j{font-size:13px;color:var(--sub)}
+.ans{display:block;width:100%;text-align:left;padding:14px;margin:8px 0;border-radius:18px;background:#fff;border:2px solid var(--line);font-size:16px}
+.ans.ok{border-color:#7fdcb5;background:#e9fbf3}.ans.ng{border-color:#ffb3c1;background:#fff0f3;opacity:.6}
+.sayopt{display:flex;gap:10px;align-items:center;padding:10px;margin:8px 0;border-radius:18px;border:2px solid var(--line);background:#fff}
+.sayopt.ok{border-color:#7fdcb5;background:#e9fbf3}.sayopt.ng{border-color:#ffb3c1;background:#fff0f3}
+.sayopt .lbl2{font-weight:800;color:var(--lc)}.sayopt .st{flex:1;font-weight:700}.sayopt .st small{display:block;font-weight:400;color:var(--sub);font-size:12px}
+.blk{background:var(--lc);color:#fff;border-radius:999px;padding:5px 12px;font-weight:800;font-size:14px;font-variant-numeric:tabular-nums}
+.hero>p{padding-right:46px}
 .chips{display:flex;flex-wrap:wrap;gap:6px;margin:4px 0 10px}
 .chip{padding:7px 12px;border-radius:999px;background:var(--card2);font-size:13px;color:var(--sub)}
 .chip.on{background:var(--lc);color:#fff;font-weight:700}
@@ -176,7 +187,7 @@ a{color:var(--lc)}
 </head>
 <body>
 <header>
-  <div class="top"><h1>🌏 ゼロから5言語</h1><a class="home hidden" id="homeLink" href="#">← アカデミー</a></div>
+  <div class="top"><h1>🌏 ゼロから5言語</h1><button class="blk hidden" id="blk"></button><a class="home hidden" id="homeLink" href="#">← アカデミー</a></div>
   <div class="langs" id="langs"></div>
 </header>
 <main id="view"></main>
@@ -291,6 +302,8 @@ function renderToday(){ const l=lang(), due=dueList(l.id).length, nw=Math.min(ne
     <p class="sub" style="margin:10px 0 0">${due+nw?"復習 → 新しいフレーズ → 最後にまとめて思い出すテスト、の順で進みます。":"「話す」タブのひとりごと練習で、覚えたフレーズを使ってみよう。"+(newList(l.id).length?" もっと進めたい日は下の「新しいフレーズを追加」も。":"")}</p>
     ${!(due+nw)&&newList(l.id).length?'<button class="btn" id="more" style="margin-top:10px">＋ 新しいフレーズを3つ追加</button>':""}
   </div>
+  ${SV[l.id]?`<div class="card"><h2>🧳 放置サバイバル</h2><p class="sub">${SV[l.id].city}に放り出された！文字なしで聞いて推測し、用事を済ませるゲーム。</p><button class="btn pri" id="svgo">▶ 街に出る</button></div>`:""}
+  ${blkCard()}
   ${videoCard()}
   ${convCard(l)}
   ${l.tts?`<div class="card"><h2>🎧 まず耳から（聞き流し）</h2>
@@ -316,7 +329,7 @@ function renderToday(){ const l=lang(), due=dueList(l.id).length, nw=Math.min(ne
     <p class="sub">PCとスマホの記録は、アカデミーで同期を設定済みなら自動でそろいます。</p>
   </div></div></div>`;
   const go=$("#go"); if(go) go.onclick=startSession;
-  $("#mix").onclick=startMix; bindVideo(); const cg=$("#cgo"); if(cg) cg.onclick=()=>{ tab="conv"; render(); };
+  $("#mix").onclick=startMix; bindVideo(); $("#blkGo").onclick=()=>{ startBlk(); tab="conv"; convMode="conv"; render(); }; const sg2=$("#svgo"); if(sg2) sg2.onclick=()=>{ convMode="surv"; sv=null; tab="conv"; render(); }; const cg=$("#cgo"); if(cg) cg.onclick=()=>{ tab="conv"; render(); };
   if(l.tts){ const wj=()=>$("#lsJa").checked; $("#lsJa").onchange=()=>{ S.lsJa=wj(); save(); };
     $("#lsNew").onclick=()=>shadowAll(l,newList(l.id).slice(0,S.newPerDay),wj(),"予習");
     $("#lsOld").onclick=()=>shadowAll(l,null,wj(),"復習");
@@ -483,6 +496,19 @@ function myCard(l){ const my=mine(l.id), needR=l.id==="zh"||l.id==="tw"||l.id===
    <button class="btn pri" id="addMy">＋ 追加</button>
    ${rows?'<div style="margin-top:12px">'+rows+'</div>':""}</div>`; }
 
+/* 15分ブロック（Arguelles 式）：15分だけ集中。5分ずつ 浴びる→まねる→思い出す */
+let blk=null;
+const BLK=[["🎧 浴びる","会話タブで「全部続けて流す」（日本語なし）"],["🗣️ まねる","会話で文字を出して、声に重ねてシャドーイング"],["🧠 思い出す","今日の練習（復習・新しいフレーズ）"]];
+function blkTick(){ const el=$("#blk"); if(!blk){ el.classList.add("hidden"); return; }
+  const left=Math.max(0,Math.round((blk.end-Date.now())/1000)), stg=Math.min(2,Math.floor((900-left)/300));
+  if(stg!==blk.stg){ blk.stg=stg; if(stg>0){ beep(); toast("次は "+BLK[stg][0]+"："+BLK[stg][1]); } }
+  el.classList.remove("hidden"); el.textContent=BLK[stg][0].split(" ")[0]+" "+Math.floor(left/60)+":"+String(left%60).padStart(2,"0");
+  if(left<=0){ clearInterval(blk.t); blk=null; el.classList.add("hidden"); beep(); const t=today(); S.blocks=S.blocks||{}; S.blocks[t]=(S.blocks[t]||0)+1; S.days[t]=S.days[t]||{}; S.days[t][S.lang]=S.days[t][S.lang]||{n:0,r:0}; save(); toast("15分ブロック完了！おつかれさま"); if(tab==="today"&&!session) renderToday(); } }
+function startBlk(){ if(blk) return; blk={end:Date.now()+900000,stg:-1}; blk.t=setInterval(blkTick,1000); blkTick(); toast("まず "+BLK[0][0]+"："+BLK[0][1]); }
+function blkCard(){ const n=((S.blocks||{})[today()])||0;
+  return `<div class="card"><h2>⏱ 15分ブロック</h2><p class="sub">多言語学者アルゲリェス式。時間を15分で区切って、その間だけ集中する。5分ずつ ${BLK.map(x=>x[0]).join(" → ")}。タイマーは上に出ていて、タブを移っても続きます。${n?"今日 "+n+" ブロック完了。":""}</p>
+    <button class="btn pri" id="blkGo" ${blk?"disabled":""}>${blk?"実行中…":"▶ 15分はじめる"}</button></div>`; }
+
 /* 今日の動画：毎日おまかせで1本。言語はランダム（または今日の言語）、目的は会話・発音・しくみ */
 const VD=window.PG_VIDEO;
 const rnd=a=>a[Math.floor(Math.random()*a.length)];
@@ -529,10 +555,12 @@ function convCard(l){ const c=convToday(l.id), n=convCount(l.id,c);
   return `<div class="card"><h2>💬 今日の会話</h2><p class="sub">「${esc(c.title)}」${l.tts?"をまず耳だけで":"を声に出して"}3回。今日 ${Math.min(n,3)}/3 回</p><button class="btn" id="cgo">▶ 会話を聞く</button></div>`; }
 let conv={id:null,ja:false,tx:false,playing:false};
 function pickVoices(code){ const lc=code.toLowerCase(); const vs=voices.filter(v=>v.lang.toLowerCase().replace("_","-")===lc); return vs; }
-function renderConv(){ const l=lang(); if(!conv.id||!CV.find(c=>c.id===conv.id)) conv.id=convToday(l.id).id;
+let convMode="surv";
+function renderConv(){ const l=lang();
+  if(convMode==="surv"){ renderSurv(); return; } if(!conv.id||!CV.find(c=>c.id===conv.id)) conv.id=convToday(l.id).id;
   const c=CV.find(x=>x.id===conv.id), n=convCount(l.id,c), eo=l.tts&&S.earOnly!==false;
   const showTx=conv.tx||!eo, showJa=conv.ja||!eo;
-  $("#view").innerHTML=`<div class="card"><h2>💬 ${l.pet} ${l.name}の会話</h2>
+  $("#view").innerHTML=`${modeSeg()}<div class="card"><h2>💬 ${l.pet} ${l.name}の会話</h2>
     <div class="chips">${CV.map(x=>{ const k=convCount(l.id,x); return `<button class="chip${x.id===c.id?" on":""}" data-cv="${x.id}">${esc(x.title)}${k?" ・"+k:""}</button>`; }).join("")}</div>
     <p class="sub">${l.tts?"① 文字なしで聞く → ② 日本語を出して聞く → ③ 文字を出して、まねして言う（シャドーイング）。わからなくても止めずに、音とリズムをそのまま入れる。":"台湾語は音声がないので、台羅を見ながら声に出して読む（A・Bの役になりきって）。"}</p>
     ${l.tts?`<div class="flow"><div class="row" style="justify-content:space-between"><b>🔁 全部続けて流す</b><span class="sub" id="flowSt">${conv.flow?"流しています…":"6本をつなげてくり返し"}</span></div>
@@ -545,6 +573,7 @@ function renderConv(){ const l=lang(); if(!conv.id||!CV.find(c=>c.id===conv.id))
   <div class="card bub">${c.lines.map((ln,i)=>{ const t=ln[2][l.id]; return `<div class="bl ${ln[0]==="A"?"a":"b"}" data-ln="${i}"><div class="who">${ln[0]==="A"?"🙂":l.pet}</div><div class="bb">
      ${showTx?`<div class="t">${esc(t[0])}</div>${t[1]?'<div class="r">'+esc(t[1])+'</div>':""}`:'<div class="t">🎧 ・・・</div>'}${showJa?'<div class="j">'+esc(ln[1])+'</div>':""}</div></div>`; }).join("")}
     ${!l.tts?'<button class="btn pri big" id="cdone" style="margin-top:10px">読めた（1回）</button>':""}</div>`;
+  bindSeg();
   document.querySelectorAll("[data-cv]").forEach(b=>b.onclick=()=>{ conv.flow=false; shadowStop=true; speechSynthesis.cancel(); conv.id=b.dataset.cv; conv.ja=false; conv.tx=false; renderConv(); });
   if(eo){ $("#cja").onclick=()=>{ conv.ja=!showJa; renderConv(); }; $("#ctx").onclick=()=>{ conv.tx=!showTx; renderConv(); }; }
   if(l.tts){ document.querySelectorAll("[name=fj]").forEach(r=>r.onchange=()=>{ S.flowJa=r.value; save(); });
@@ -574,6 +603,66 @@ async function playConv(l,c,rate,opt){ opt=opt||{}; shadowStop=false; speechSynt
   document.querySelectorAll(".bl").forEach(e=>e.classList.remove("now"));
   if(!shadowStop&&opt.flow){ convDone(l.id,c); return; }
   if(!shadowStop){ convDone(l.id,c); const n=convCount(l.id,c); toast(n>=3?"3回聞けた！次の会話へ進めます":"あと"+(3-n)+"回"); if(tab==="conv") renderConv(); } }
+
+/* ===== 放置サバイバル ===== */
+const SV=window.PG_SURVIVE||{};
+function modeSeg(){ return `<div class="seg"><button data-cm="surv" class="${convMode==="surv"?"on":""}">🧳 放置サバイバル</button><button data-cm="conv" class="${convMode==="conv"?"on":""}">💬 会話を聞く</button></div>`; }
+function bindSeg(){ document.querySelectorAll("[data-cm]").forEach(b=>b.onclick=()=>{ conv.flow=false; shadowStop=true; speechSynthesis.cancel(); convMode=b.dataset.cm; sv=null; renderConv(); }); }
+let sv=null;
+function shuffle(n){ const a=[...Array(n).keys()]; for(let i=n-1;i>0;i--){ const j=Math.floor(Math.random()*(i+1)); [a[i],a[j]]=[a[j],a[i]]; } return a; }
+function svSay(text,lg,slow){ const l=LA.find(x=>x.id===lg); if(!l.tts) return; speechSynthesis.cancel(); const u=new SpeechSynthesisUtterance(text); u.lang=l.tts; const v=pickVoice(l.tts); if(v) u.voice=v; u.rate=slow?.65:.95; speechSynthesis.speak(u); }
+function renderSurv(){ const l=lang(), C=SV[l.id];
+  if(!C){ $("#view").innerHTML=modeSeg()+`<div class="card" style="text-align:center"><div style="font-size:54px">${l.pet}🧳</div><h2>${l.name}の街は準備中</h2><p class="sub">いまはドイツ語（ベルリン）で試作中です。上の言語を🥨にすると遊べます。</p></div>`; bindSeg(); return; }
+  if(!sv||sv.lg!==l.id){
+    const st=S.sv||{};
+    $("#view").innerHTML=modeSeg()+`<div class="card hero"><div class="pet">${l.pet}</div><h2>🧳 ${C.city}に放り出された！</h2>
+      <p class="sub">文字はありません。聞こえた言葉と状況から意味を推測して、用事を済ませよう。間違えると♡が減ります（♡3つ）。わからなくても、まず音を何度も聞くのがコツ。</p></div>
+      ${C.missions.map((m,i)=>{ const r=st[l.id+":"+m.id]; return `<button class="topic" data-sm="${m.id}"><b>${i+1}. ${esc(m.title)}</b> ${r?"<span class='lv l2'>クリア "+"♡".repeat(r.best)+"</span>":""}<br><span class="sub">${esc(m.scene)}</span></button>`; }).join("")}`;
+    bindSeg(); document.querySelectorAll("[data-sm]").forEach(b=>b.onclick=()=>{ sv={lg:l.id,m:C.missions.find(x=>x.id===b.dataset.sm),i:-1,hp:3,used:[]}; renderSurv(); }); return; }
+  const m=sv.m, hp='<span class="hp">'+"♥".repeat(sv.hp)+"♡".repeat(3-sv.hp)+"</span>";
+  const top=`<div class="row" style="justify-content:space-between;margin-bottom:8px"><b>🧳 ${esc(m.title)}</b>${hp}</div><div class="prog"><div style="width:${Math.round(Math.max(0,sv.i)/m.steps.length*100)}%"></div></div>`;
+  if(sv.hp<=0){ $("#view").innerHTML=modeSeg()+top+`<div class="card" style="text-align:center"><div style="font-size:48px">😵</div><h2>力尽きた…</h2><p class="sub">でも今聞いた音はもう耳に入っています。もう一度挑戦すると、さっきより聞き取れるはず。</p><button class="btn pri big" id="svr">もう一度</button><button class="btn big" id="svb" style="margin-top:8px">ミッション一覧へ</button></div>`;
+    bindSeg(); $("#svr").onclick=()=>{ sv={lg:l.id,m,i:-1,hp:3,used:[]}; renderSurv(); }; $("#svb").onclick=()=>{ sv=null; renderSurv(); }; return; }
+  if(sv.i<0){ $("#view").innerHTML=modeSeg()+top+`<div class="card"><div class="scene">📍 ${esc(m.scene)}</div><button class="btn pri big" id="svs" style="margin-top:12px">はじめる</button></div>`;
+    bindSeg(); $("#svs").onclick=()=>{ sv.i=0; renderSurv(); }; return; }
+  if(sv.i>=m.steps.length){ svClear(l,m); return; }
+  const st=m.steps[sv.i]; if(!sv.order||sv.order.i!==sv.i) sv.order={i:sv.i,o:shuffle(st.opts.length),done:false,wrong:[]};
+  const o=sv.order;
+  if(st.t==="hear"){
+    $("#view").innerHTML=modeSeg()+top+`<div class="card"><div class="npc"><div class="who2">🧑</div><div class="bb2"><div class="sub">${esc(st.who)}</div><div class="t">${o.done?esc(st.say):"🔊 ・・・"}</div>${o.done?'<div class="j">'+esc(st.ja)+'</div>':""}</div></div>
+      <div class="row" style="margin:10px 0"><button class="btn" id="sp">🔊 もう一回</button><button class="btn" id="ss">🐢 ゆっくり</button>${o.done?"":'<button class="btn" id="sh">💡 文字を見る（♡-1）</button>'}</div>
+      <div class="sub" id="shT" style="margin-bottom:6px"></div>
+      <h3>${esc(st.q)}</h3>
+      ${o.o.map(k=>`<button class="ans ${o.done&&k===st.a?"ok":""} ${o.wrong.includes(k)?"ng":""}" data-k="${k}" ${o.done?"disabled":""}>${esc(st.opts[k])}</button>`).join("")}
+      ${o.done?'<button class="btn pri big" id="snx" style="margin-top:12px">次へ</button>':""}</div>`;
+    bindSeg(); $("#sp").onclick=()=>svSay(st.say,l.id); $("#ss").onclick=()=>svSay(st.say,l.id,true);
+    if(!o.done&&!o.played){ o.played=true; setTimeout(()=>svSay(st.say,l.id),300); }
+    const sh=$("#sh"); if(sh) sh.onclick=()=>{ if(!confirm("文字を見ると♡が1つ減ります。見ますか？")) return; sv.hp--; $("#shT").textContent="「"+st.say+"」"; sh.remove(); if(sv.hp<=0) renderSurv(); };
+    document.querySelectorAll(".ans").forEach(b=>b.onclick=()=>{ const k=+b.dataset.k; if(k===st.a){ o.done=true; beep(); renderSurv(); } else { o.wrong.push(k); sv.hp--; renderSurv(); } });
+    const nx=$("#snx"); if(nx) nx.onclick=()=>{ sv.i++; renderSurv(); };
+    return; }
+  // say：返事を音だけで選ぶ → 声に出す
+  const letters="ABC";
+  $("#view").innerHTML=modeSeg()+top+`<div class="card"><div class="scene">🗨️ ${esc(st.ja)}</div>
+    <p class="sub">${o.done?"正解！今度は自分の声で言ってみよう。":"どの返事が合っている？音だけで選ぼう（▶で何度でも聞ける）。"}</p>
+    ${o.o.map((k,i)=>`<div class="sayopt ${o.done&&k===st.a?"ok":""} ${o.wrong.includes(k)?"ng":""}"><button class="play" data-pl="${k}">▶</button><span class="lbl2">${letters[i]}</span>${o.done||o.wrong.includes(k)?`<span class="st">${esc(st.opts[k][0])}<small>${esc(st.opts[k][1])}</small></span>`:'<span class="st sub">🔊 ・・・</span>'}${o.done?"":`<button class="btn" data-pick="${k}">これ</button>`}</div>`).join("")}
+    ${o.done?`<div class="stepbox"><button class="btn" id="smic">🎤 言ってみる</button><div class="srres" id="ssr"></div></div><button class="btn pri big" id="snx" style="margin-top:12px">次へ</button>`:""}</div>`;
+  bindSeg();
+  document.querySelectorAll("[data-pl]").forEach(b=>b.onclick=()=>svSay(st.opts[+b.dataset.pl][0],l.id));
+  document.querySelectorAll("[data-pick]").forEach(b=>b.onclick=()=>{ const k=+b.dataset.pick; if(k===st.a){ o.done=true; beep(); renderSurv(); setTimeout(()=>svSay(st.opts[k][0],l.id),200); } else { o.wrong.push(k); sv.hp--; renderSurv(); } });
+  if(o.done){ $("#smic").onclick=e=>listen({[l.id]:[st.opts[st.a][0]]},l.id,$("#ssr"),e.currentTarget); $("#snx").onclick=()=>{ sv.i++; renderSurv(); }; }
+}
+function svClear(l,m){ S.sv=S.sv||{}; const k=l.id+":"+m.id, prev=S.sv[k]; S.sv[k]={clear:true,best:Math.max(sv.hp,prev?prev.best:0),date:today()};
+  const t=today(); S.days[t]=S.days[t]||{}; S.days[t][l.id]=S.days[t][l.id]||{n:0,r:0}; save();
+  const lines=m.steps.map(st=>st.t==="hear"?[st.say,st.ja,st.who]:[st.opts[st.a][0],st.opts[st.a][1],"自分"]);
+  $("#view").innerHTML=modeSeg()+`<div class="card" style="text-align:center"><div style="font-size:48px">🎉</div><h2>ミッションクリア！</h2><p class="sub">「${esc(m.title)}」 残り♡ ${sv.hp}</p></div>
+    <div class="card"><h2>答え合わせ</h2>${lines.map(x=>`<div class="ph"><div class="m"><div class="j">${esc(x[2])}：${esc(x[1])}</div><div class="t">${esc(x[0])}</div></div><button class="play" data-say2="${esc(x[0])}">▶</button></div>`).join("")}
+    <button class="btn pri big" id="sadd" style="margin-top:10px">出てきた言い回しを復習に入れる</button>
+    <button class="btn big" id="sbk" style="margin-top:8px">ミッション一覧へ</button></div>`;
+  bindSeg(); document.querySelectorAll("[data-say2]").forEach(b=>b.onclick=()=>svSay(b.dataset.say2,l.id));
+  $("#sadd").onclick=()=>{ S.custom=S.custom||[]; let n=0; lines.forEach(x=>{ if(!S.custom.some(c=>c.lg===l.id&&!c.del&&c.t===x[0])){ S.custom.push({id:"c"+Date.now().toString(36)+n,lg:l.id,ja:x[1],t:x[0],r:"",src:"放置サバイバル："+m.title,added:today()}); n++; } }); save(); toast(n+"個を復習に入れました（今日の練習で出ます）"); $("#sadd").disabled=true; };
+  $("#sbk").onclick=()=>{ sv=null; renderSurv(); };
+}
 
 /* 話す：4/3/2（60→45→30秒）ひとりごと */
 const TOPICS=[
@@ -627,7 +716,9 @@ function renderMethod(){ $("#view").innerHTML=`<div class="card"><h2>🧠 この
   <div class="card"><h2>6. 音から入って、理屈はあと</h2><p class="sub">新しいフレーズは音→意味→文字の順。文字は「耳だけ期間」が終わるまで隠す。文法の「しくみ」はユニットを音で覚え始めてから開く。意味のわからない音をただ流すだけでは効果が薄いので、聞き流しは必ず日本語の意味と一緒に流す（理解できるインプット）。文法の説明そのものにも効果があるので、省かずに後から入れる。<br>→ 新しいフレーズ・聞き流し・会話・しくみ</p><p class="src">Krashen 1985／Norris & Ortega 2000</p></div>
   <div class="card"><h2>7. 「なぜ？」と自分で説明する（精緻的質問・自己説明）</h2><p class="sub">「なぜこの形になる？」と自分に聞いて、自分の言葉で説明すると定着する。<br>→ 「しくみ」を読んだら、フレーズを見て「これはどのしくみ？」と説明してみる。スペイン語とドイツ語で同じ発想の言い方（Me gusta／Das gefällt mir）を見つけるのも効果的</p><p class="src">Dunlosky ほか 2013</p></div>
   <div class="card"><h2>8. 話して、なめらかに（4/3/2）</h2><p class="sub">同じ話を60秒→45秒→30秒と縮めて3回話すと、なめらかさが伸びる。<br>→ 「話す」タブ</p><p class="src">Nation 1989／de Jong & Perfetti 2011</p></div>
-  <div class="card"><h2>9. 自分ごと・記録・睡眠</h2><p class="sub">自分に関係ある内容（自己紹介や医者のフレーズ、自分で足したフレーズ）は覚えやすい。進み具合を記録すると続く。覚えたあとに眠ると記憶が固まるので、夜の短い復習も効く。<br>→ じぶんのフレーズ・1週間の記録</p></div>
+  <div class="card"><h2>9. 多言語学者のやり方（アレクサンダー・アルゲリェス）</h2><p class="sub">数十の言語を学んだ人。①時間を15分ずつに区切って毎日続ける ②シャドーイング：音声を聞きながら、すぐ後を追って声に出す（歩きながらだとさらに良いと本人は勧めている）③対訳つきの会話を、まず訳を見ながら聞き、慣れたら訳なしで聞く（Assimil などの「直感的メソッド」）。<br>→ ⏱ 15分ブロック・会話の「全部続けて流す」（日本語なし／最初だけ）・まとめて聞く</p><p class="src">YouTube：Alexander Arguelles（@ProfASAr）</p></div>
+  <div class="card"><h2>10. 放り出されて推測する</h2><p class="sub">状況から「たぶんこういう意味」と推測して、使って、答え合わせする。推測して外したあとに正解を見ると記憶に残りやすい（間違いからの学習）。<br>→ 🧳 放置サバイバル</p></div>
+  <div class="card"><h2>11. 自分ごと・記録・睡眠</h2><p class="sub">自分に関係ある内容（自己紹介や医者のフレーズ、自分で足したフレーズ）は覚えやすい。進み具合を記録すると続く。覚えたあとに眠ると記憶が固まるので、夜の短い復習も効く。<br>→ じぶんのフレーズ・1週間の記録</p></div>
   </div>
   <div class="card"><h2>効果が低いとされるもの（やらない）</h2><p class="sub">・くり返し読むだけ／ノートに書き写すだけ／線を引くだけ<br>・「自分は聴覚型だから聞くだけ」のような学習スタイルに合わせる考え方（裏づけがない）<br>・意味のわからない音を長時間流すだけ</p><p class="src">Dunlosky ほか 2013／Pashler ほか 2008</p></div>
   <div class="card"><h2>おすすめの1日（10〜15分）</h2><p class="sub">① 今日の会話を1本（耳だけ→日本語→文字）<br>② 「今日」をはじめる（復習→新しいフレーズ→テスト）<br>③ 時間があれば「話す」で1ラウンド<br>④ 移動中は聞き流し。夜寝る前に短く復習<br>週末は「🌈 まぜて練習」で全言語の復習</p></div>
