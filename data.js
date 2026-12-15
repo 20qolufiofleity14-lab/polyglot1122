@@ -263,3 +263,1201 @@ window.PG_SURVIVE = {
     ]}
   ]}
 };
+
+/* Assimil式「直感レッスン」：同じ登場人物で話がつながる対訳会話。A=ケン B=友だち C=街の人 */
+window.PG_LESSONS = {
+"names": {
+"zh": {
+"F": "王丽",
+"Fr": "Wáng Lì",
+"Fj": "ワン・リー",
+"N": "中国人"
+},
+"tw": {
+"F": "阿明",
+"Fr": "A-bîng",
+"Fj": "アビン",
+"N": "台湾人"
+},
+"es": {
+"F": "Lucía",
+"Fr": "",
+"Fj": "ルシア",
+"N": "スペイン人"
+},
+"de": {
+"F": "Anna",
+"Fr": "",
+"Fj": "アンナ",
+"N": "ドイツ人"
+},
+"ko": {
+"F": "지민",
+"Fr": "Jimin",
+"Fj": "ジミン",
+"N": "韓国人"
+}
+},
+"list": [
+{
+"id": "L1",
+"title": "はじめまして",
+"lines": [
+[
+"B",
+"こんにちは！私は{F}です。",
+{
+"zh": [
+"你好！我叫王丽。",
+"nǐ hǎo! wǒ jiào Wáng Lì."
+],
+"tw": [
+"你好！我叫做阿明。",
+"Lí hó! Guá kiò-tsò A-bîng."
+],
+"es": [
+"¡Hola! Me llamo Lucía."
+],
+"de": [
+"Hallo! Ich heiße Anna."
+],
+"ko": [
+"안녕하세요! 저는 지민이에요.",
+"annyeonghaseyo! jeoneun jiminieyo."
+]
+}
+],
+[
+"A",
+"こんにちは。ぼくはケンです。",
+{
+"zh": [
+"你好。我叫健。",
+"nǐ hǎo. wǒ jiào Jiàn."
+],
+"tw": [
+"你好。我叫做健。",
+"Lí hó. Guá kiò-tsò Kiān."
+],
+"es": [
+"Hola. Me llamo Ken."
+],
+"de": [
+"Hallo. Ich heiße Ken."
+],
+"ko": [
+"안녕하세요. 저는 켄이에요.",
+"annyeonghaseyo. jeoneun kenieyo."
+]
+}
+],
+[
+"B",
+"ケンは日本人？",
+{
+"zh": [
+"健是日本人吗？",
+"Jiàn shì Rìběnrén ma?"
+],
+"tw": [
+"健是日本人乎？",
+"Kiān sī Ji̍t-pún-lâng--honnh?"
+],
+"es": [
+"Ken, ¿eres japonés?"
+],
+"de": [
+"Ken, bist du Japaner?"
+],
+"ko": [
+"켄 씨는 일본 사람이에요?",
+"ken ssineun ilbon saramieyo?"
+]
+}
+],
+[
+"A",
+"うん、日本人だよ。きみは？",
+{
+"zh": [
+"是，我是日本人。你呢？",
+"shì, wǒ shì Rìběnrén. nǐ ne?"
+],
+"tw": [
+"著，我是日本人。你咧？",
+"Tio̍h, guá sī Ji̍t-pún-lâng. Lí--leh?"
+],
+"es": [
+"Sí, soy japonés. ¿Y tú?"
+],
+"de": [
+"Ja, ich bin Japaner. Und du?"
+],
+"ko": [
+"네, 일본 사람이에요. 지민 씨는요?",
+"ne, ilbon saramieyo. jimin ssineunyo?"
+]
+}
+],
+[
+"B",
+"私は{N}。よろしくね！",
+{
+"zh": [
+"我是中国人。请多关照！",
+"wǒ shì Zhōngguórén. qǐng duō guānzhào!"
+],
+"tw": [
+"我是台灣人。請多指教！",
+"Guá sī Tâi-uân-lâng. Tshiánn to tsí-kàu!"
+],
+"es": [
+"Soy española. ¡Encantada!"
+],
+"de": [
+"Ich bin Deutsche. Freut mich!"
+],
+"ko": [
+"저는 한국 사람이에요. 잘 부탁해요!",
+"jeoneun hanguk saramieyo. jal butakaeyo!"
+]
+}
+]
+],
+"notes": {
+"zh": [
+"「你呢？」＝きみは？ 相手に同じことを聞き返す便利な言い方。",
+"「吗」を文末につけると「〜ですか？」。"
+],
+"tw": [
+"「你咧？」＝きみは？ 聞き返しの定番。",
+"文末の「乎 --honnh」は「〜だよね？」と確かめる言い方。"
+],
+"es": [
+"女性は española、Encantada（男性は español、Encantado）。自分の性別で語尾が変わる。",
+"「¿Y tú?」＝きみは？ 万能の聞き返し。"
+],
+"de": [
+"女性は Deutsche、男性は Deutscher。Japaner（男）／Japanerin（女）。",
+"「Und du?」＝きみは？ 万能の聞き返し。"
+],
+"ko": [
+"「〜씨」＝〜さん。韓国語では相手を「あなた」より名前＋씨で呼ぶことが多い。",
+"「〜는요?」＝〜は？ 聞き返しの定番。"
+]
+}
+},
+{
+"id": "L2",
+"title": "カフェで",
+"lines": [
+[
+"B",
+"何を飲む？",
+{
+"zh": [
+"你喝什么？",
+"nǐ hē shénme?"
+],
+"tw": [
+"你欲啉啥物？",
+"Lí beh lim siánn-mih?"
+],
+"es": [
+"¿Qué quieres tomar?"
+],
+"de": [
+"Was möchtest du trinken?"
+],
+"ko": [
+"뭐 마실래요?",
+"mwo masillaeyo?"
+]
+}
+],
+[
+"A",
+"コーヒーをお願い。",
+{
+"zh": [
+"我要咖啡，谢谢。",
+"wǒ yào kāfēi, xièxie."
+],
+"tw": [
+"我欲咖啡，多謝。",
+"Guá beh ka-pi, to-siā."
+],
+"es": [
+"Un café, por favor."
+],
+"de": [
+"Einen Kaffee, bitte."
+],
+"ko": [
+"커피 주세요.",
+"keopi juseyo."
+]
+}
+],
+[
+"B",
+"私はお茶にする。",
+{
+"zh": [
+"我喝茶。",
+"wǒ hē chá."
+],
+"tw": [
+"我啉茶。",
+"Guá lim tê."
+],
+"es": [
+"Yo, un té."
+],
+"de": [
+"Ich nehme einen Tee."
+],
+"ko": [
+"저는 차요.",
+"jeoneun chayo."
+]
+}
+],
+[
+"A",
+"ここのコーヒー、おいしいね。",
+{
+"zh": [
+"这里的咖啡很好喝。",
+"zhèlǐ de kāfēi hěn hǎohē."
+],
+"tw": [
+"遮的咖啡真好啉。",
+"Tsia ê ka-pi tsin hó-lim."
+],
+"es": [
+"El café de aquí está muy rico."
+],
+"de": [
+"Der Kaffee hier ist sehr gut."
+],
+"ko": [
+"여기 커피 맛있네요.",
+"yeogi keopi masinneyo."
+]
+}
+],
+[
+"B",
+"うん、私の好きなお店なの。",
+{
+"zh": [
+"对，这是我喜欢的店。",
+"duì, zhè shì wǒ xǐhuan de diàn."
+],
+"tw": [
+"著，這是我佮意的店。",
+"Tio̍h, tse sī guá kah-ì ê tiàm."
+],
+"es": [
+"Sí, es mi café favorito."
+],
+"de": [
+"Ja, das ist mein Lieblingscafé."
+],
+"ko": [
+"네, 제가 좋아하는 가게예요.",
+"ne, jega joahaneun gageyeyo."
+]
+}
+]
+],
+"notes": {
+"zh": [
+"飲み物の「おいしい」は 好喝 hǎohē、食べ物は 好吃 hǎochī。",
+"「的」＝〜の（这里的咖啡＝ここのコーヒー）。"
+],
+"tw": [
+"「啉 lim」＝飲む。中国語の「喝」とは別の字。",
+"「的 ê」＝〜の（遮的咖啡＝ここのコーヒー）。"
+],
+"es": [
+"tomar＝(飲み物を)とる・飲む。",
+"rico＝おいしい（直訳：豊かな）。"
+],
+"de": [
+"Lieblings-＋名詞＝お気に入りの〜（Lieblingscafé）。",
+"「Ich nehme…」は注文で何度も出てくる。"
+],
+"ko": [
+"「〜(으)ㄹ래요?」＝〜する？（相手の意向を聞く）。",
+"「좋아하는＋名詞」＝好きな〜。"
+]
+}
+},
+{
+"id": "L3",
+"title": "待ち合わせ",
+"lines": [
+[
+"A",
+"明日、何時に会う？",
+{
+"zh": [
+"明天几点见？",
+"míngtiān jǐ diǎn jiàn?"
+],
+"tw": [
+"明仔載幾點見面？",
+"Bîn-á-tsài kuí tiám kìnn-bīn?"
+],
+"es": [
+"¿A qué hora nos vemos mañana?"
+],
+"de": [
+"Wann treffen wir uns morgen?"
+],
+"ko": [
+"내일 몇 시에 만나요?",
+"naeil myeot sie mannayo?"
+]
+}
+],
+[
+"B",
+"10時はどう？",
+{
+"zh": [
+"十点怎么样？",
+"shí diǎn zěnmeyàng?"
+],
+"tw": [
+"十點按怎？",
+"Tsa̍p tiám án-tsuánn?"
+],
+"es": [
+"¿Qué tal a las diez?"
+],
+"de": [
+"Wie wäre es um zehn Uhr?"
+],
+"ko": [
+"열 시 어때요?",
+"yeol si eottaeyo?"
+]
+}
+],
+[
+"A",
+"いいよ。どこで？",
+{
+"zh": [
+"好啊。在哪里？",
+"hǎo a. zài nǎlǐ?"
+],
+"tw": [
+"好啊。佇佗位？",
+"Hó--ah. Tī tó-uī?"
+],
+"es": [
+"Vale. ¿Dónde?"
+],
+"de": [
+"Gut. Wo?"
+],
+"ko": [
+"좋아요. 어디서요?",
+"joayo. eodiseoyo?"
+]
+}
+],
+[
+"B",
+"駅の前で。",
+{
+"zh": [
+"在车站前面。",
+"zài chēzhàn qiánmiàn."
+],
+"tw": [
+"佇車頭頭前。",
+"Tī tshia-thâu thâu-tsîng."
+],
+"es": [
+"Delante de la estación."
+],
+"de": [
+"Vor dem Bahnhof."
+],
+"ko": [
+"역 앞에서요.",
+"yeok apeseoyo."
+]
+}
+],
+[
+"A",
+"わかった。じゃあ明日ね！",
+{
+"zh": [
+"好的。那明天见！",
+"hǎo de. nà míngtiān jiàn!"
+],
+"tw": [
+"好。按呢明仔載見！",
+"Hó. Án-ne bîn-á-tsài kìnn!"
+],
+"es": [
+"De acuerdo. ¡Hasta mañana!"
+],
+"de": [
+"Alles klar. Bis morgen!"
+],
+"ko": [
+"알겠어요. 그럼 내일 봐요!",
+"algesseoyo. geureom naeil bwayo!"
+]
+}
+]
+],
+"notes": {
+"zh": [
+"「〜怎么样？」＝〜はどう？ 提案に使える。",
+"時を表す語（明天・几点）は動詞の前。"
+],
+"tw": [
+"「按怎 án-tsuánn」＝どう・どうやって。",
+"「頭前 thâu-tsîng」＝前。"
+],
+"es": [
+"¿Qué tal…?＝〜はどう？",
+"a las diez＝10時に（時刻には la/las）。"
+],
+"de": [
+"動詞は2番目：Wann treffen wir uns…（treffen が2番目）。",
+"vor dem Bahnhof＝駅の前で。"
+],
+"ko": [
+"「〜어때요?」＝〜はどうですか？",
+"時刻の「時」は固有語の数：열 시（10時）。分は漢字語。"
+]
+}
+},
+{
+"id": "L4",
+"title": "家族の話",
+"lines": [
+[
+"B",
+"ケンは兄弟いる？",
+{
+"zh": [
+"健，你有兄弟姐妹吗？",
+"Jiàn, nǐ yǒu xiōngdì jiěmèi ma?"
+],
+"tw": [
+"健，你有兄弟姊妹無？",
+"Kiān, lí ū hiann-tī-tsí-muē--bô?"
+],
+"es": [
+"Ken, ¿tienes hermanos?"
+],
+"de": [
+"Ken, hast du Geschwister?"
+],
+"ko": [
+"켄 씨는 형제가 있어요?",
+"ken ssineun hyeongjega isseoyo?"
+]
+}
+],
+[
+"A",
+"うん、姉が一人いるよ。",
+{
+"zh": [
+"有，我有一个姐姐。",
+"yǒu, wǒ yǒu yí ge jiějie."
+],
+"tw": [
+"有，我有一个阿姊。",
+"Ū, guá ū tsi̍t ê a-tsí."
+],
+"es": [
+"Sí, tengo una hermana mayor."
+],
+"de": [
+"Ja, ich habe eine ältere Schwester."
+],
+"ko": [
+"네, 누나가 한 명 있어요.",
+"ne, nunaga han myeong isseoyo."
+]
+}
+],
+[
+"B",
+"私は弟が二人いるの。",
+{
+"zh": [
+"我有两个弟弟。",
+"wǒ yǒu liǎng ge dìdi."
+],
+"tw": [
+"我有兩个小弟。",
+"Guá ū nn̄g ê sió-tī."
+],
+"es": [
+"Yo tengo dos hermanos menores."
+],
+"de": [
+"Ich habe zwei jüngere Brüder."
+],
+"ko": [
+"저는 남동생이 두 명 있어요.",
+"jeoneun namdongsaengi du myeong isseoyo."
+]
+}
+],
+[
+"A",
+"にぎやかだね！",
+{
+"zh": [
+"真热闹！",
+"zhēn rènao!"
+],
+"tw": [
+"真鬧熱！",
+"Tsin lāu-jia̍t!"
+],
+"es": [
+"¡Qué animado!"
+],
+"de": [
+"Da ist bestimmt viel los!"
+],
+"ko": [
+"시끌벅적하겠네요!",
+"sikkeulbeokjeokagenneyo!"
+]
+}
+],
+[
+"B",
+"うん、毎日うるさいよ。",
+{
+"zh": [
+"对，每天都很吵。",
+"duì, měitiān dōu hěn chǎo."
+],
+"tw": [
+"著，逐工攏真吵。",
+"Tio̍h, ta̍k-kang lóng tsin tshá."
+],
+"es": [
+"Sí, ¡hacen mucho ruido todos los días!"
+],
+"de": [
+"Ja, es ist jeden Tag laut."
+],
+"ko": [
+"네, 매일 시끄러워요.",
+"ne, maeil sikkeureowoyo."
+]
+}
+]
+],
+"notes": {
+"zh": [
+"「有」＝いる・ある。否定は 没有 méiyǒu。",
+"数＋量詞「个」＋名詞：一个姐姐。2は 两 liǎng。"
+],
+"tw": [
+"「有 ū」＝いる・ある。否定は「無 bô」。",
+"「逐工 ta̍k-kang」＝毎日、「攏 lóng」＝全部・いつも。"
+],
+"es": [
+"tener＝持つ。家族が「いる」も tener を使う。",
+"hermano mayor／menor＝兄／弟。"
+],
+"de": [
+"haben＝持つ。家族が「いる」も haben。",
+"Geschwister＝兄弟姉妹（まとめた言い方）。"
+],
+"ko": [
+"男性から見た姉は 누나、女性から見た姉は 언니。",
+"数え方：한 명（1人）、두 명（2人）＝固有語の数＋명。"
+]
+}
+},
+{
+"id": "L5",
+"title": "仕事の話",
+"lines": [
+[
+"B",
+"仕事は何をしているの？",
+{
+"zh": [
+"你做什么工作？",
+"nǐ zuò shénme gōngzuò?"
+],
+"tw": [
+"你咧做啥物頭路？",
+"Lí teh tsò siánn-mih thâu-lōo?"
+],
+"es": [
+"¿En qué trabajas?"
+],
+"de": [
+"Was machst du beruflich?"
+],
+"ko": [
+"무슨 일 하세요?",
+"museun il haseyo?"
+]
+}
+],
+[
+"A",
+"医者だよ。子どもを診てる。",
+{
+"zh": [
+"我是医生，给孩子看病。",
+"wǒ shì yīshēng, gěi háizi kànbìng."
+],
+"tw": [
+"我是醫生，咧共囡仔看病。",
+"Guá sī i-sing, teh kā gín-á khuànn-pēnn."
+],
+"es": [
+"Soy médico. Atiendo a niños."
+],
+"de": [
+"Ich bin Arzt. Ich behandle Kinder."
+],
+"ko": [
+"의사예요. 아이들을 진료해요.",
+"uisayeyo. aideureul jillyohaeyo."
+]
+}
+],
+[
+"B",
+"すごい！忙しい？",
+{
+"zh": [
+"好厉害！忙吗？",
+"hǎo lìhai! máng ma?"
+],
+"tw": [
+"真厲害！無閒無？",
+"Tsin lī-hāi! Bô-îng--bô?"
+],
+"es": [
+"¡Qué bien! ¿Estás muy ocupado?"
+],
+"de": [
+"Toll! Hast du viel zu tun?"
+],
+"ko": [
+"대단해요! 바빠요?",
+"daedanhaeyo! bappayo?"
+]
+}
+],
+[
+"A",
+"うん、すごく忙しい。でも楽しいよ。",
+{
+"zh": [
+"很忙。不过很开心。",
+"hěn máng. búguò hěn kāixīn."
+],
+"tw": [
+"真無閒。毋過真歡喜。",
+"Tsin bô-îng. M̄-koh tsin huann-hí."
+],
+"es": [
+"Sí, muy ocupado. Pero me gusta."
+],
+"de": [
+"Ja, sehr viel. Aber es macht Spaß."
+],
+"ko": [
+"네, 아주 바빠요. 그래도 즐거워요.",
+"ne, aju bappayo. geuraedo jeulgeowoyo."
+]
+}
+]
+],
+"notes": {
+"zh": [
+"「给＋人＋動詞」＝人に〜してあげる（给孩子看病＝子どもを診る）。",
+"「不过」＝でも。"
+],
+"tw": [
+"「無閒 bô-îng」＝忙しい（直訳：ひまがない）。",
+"「咧 teh」＋動詞＝〜している（進行）。"
+],
+"es": [
+"Estás ocupado＝estar で一時的な状態。",
+"Pero＝でも。"
+],
+"de": [
+"beruflich＝仕事として。Was machst du beruflich? は職業を聞く定番。",
+"Aber＝でも。"
+],
+"ko": [
+"「무슨 일」＝何の仕事。",
+"「그래도」＝それでも・でも。"
+]
+}
+},
+{
+"id": "L6",
+"title": "週末の約束",
+"lines": [
+[
+"B",
+"週末は何をするの？",
+{
+"zh": [
+"周末你做什么？",
+"zhōumò nǐ zuò shénme?"
+],
+"tw": [
+"週末你欲做啥物？",
+"Tsiu-bua̍t lí beh tsò siánn-mih?"
+],
+"es": [
+"¿Qué haces el fin de semana?"
+],
+"de": [
+"Was machst du am Wochenende?"
+],
+"ko": [
+"주말에 뭐 해요?",
+"jumare mwo haeyo?"
+]
+}
+],
+[
+"A",
+"まだ決めてない。",
+{
+"zh": [
+"还没决定。",
+"hái méi juédìng."
+],
+"tw": [
+"猶未決定。",
+"Iáu-buē kuat-tīng."
+],
+"es": [
+"Todavía no lo sé."
+],
+"de": [
+"Ich weiß noch nicht."
+],
+"ko": [
+"아직 안 정했어요.",
+"ajik an jeonghaesseoyo."
+]
+}
+],
+[
+"B",
+"一緒に市場に行かない？",
+{
+"zh": [
+"我们一起去市场吧？",
+"wǒmen yìqǐ qù shìchǎng ba?"
+],
+"tw": [
+"咱做伙來去菜市仔好無？",
+"Lán tsò-hué lâi-khì tshài-tshī-á hó--bô?"
+],
+"es": [
+"¿Vamos juntos al mercado?"
+],
+"de": [
+"Gehen wir zusammen auf den Markt?"
+],
+"ko": [
+"같이 시장에 갈래요?",
+"gachi sijange gallaeyo?"
+]
+}
+],
+[
+"A",
+"いいね！行きたい。",
+{
+"zh": [
+"好啊！我想去。",
+"hǎo a! wǒ xiǎng qù."
+],
+"tw": [
+"好啊！我想欲去。",
+"Hó--ah! Guá siūnn-beh khì."
+],
+"es": [
+"¡Buena idea! Quiero ir."
+],
+"de": [
+"Gute Idee! Ich will mitkommen."
+],
+"ko": [
+"좋아요! 가고 싶어요.",
+"joayo! gago sipeoyo."
+]
+}
+],
+[
+"B",
+"じゃあ土曜日の朝にね。",
+{
+"zh": [
+"那星期六早上见。",
+"nà xīngqīliù zǎoshang jiàn."
+],
+"tw": [
+"按呢禮拜六早起見。",
+"Án-ne lé-pài-la̍k tsá-khí kìnn."
+],
+"es": [
+"Entonces, el sábado por la mañana."
+],
+"de": [
+"Dann am Samstagmorgen."
+],
+"ko": [
+"그럼 토요일 아침에 만나요.",
+"geureom toyoil achime mannayo."
+]
+}
+]
+],
+"notes": {
+"zh": [
+"「想＋動詞」＝〜したい（我想去）。",
+"文末の「吧」＝〜しようよ（誘い）。"
+],
+"tw": [
+"「咱 lán」＝（相手を含む）私たち。中国語の「咱们」と同じ発想。",
+"「想欲 siūnn-beh」＋動詞＝〜したい。"
+],
+"es": [
+"querer＋動詞の原形＝〜したい（Quiero ir）。",
+"¿Vamos…?＝〜しない？（誘い）"
+],
+"de": [
+"Gehen wir…?＝〜しない？（動詞が先頭で誘い）",
+"Ich will＋…＝〜したい。"
+],
+"ko": [
+"「〜고 싶어요」＝〜したいです。",
+"「아직 안〜」＝まだ〜していない。"
+]
+}
+},
+{
+"id": "L7",
+"title": "道をたずねる",
+"lines": [
+[
+"A",
+"すみません、市場はどこですか？",
+{
+"zh": [
+"请问，市场在哪里？",
+"qǐngwèn, shìchǎng zài nǎlǐ?"
+],
+"tw": [
+"請問，菜市仔佇佗位？",
+"Tshiánn-mn̄g, tshài-tshī-á tī tó-uī?"
+],
+"es": [
+"Perdón, ¿dónde está el mercado?"
+],
+"de": [
+"Entschuldigung, wo ist der Markt?"
+],
+"ko": [
+"실례합니다, 시장이 어디예요?",
+"sillyehamnida, sijangi eodiyeyo?"
+]
+}
+],
+[
+"C",
+"まっすぐ行って、右です。",
+{
+"zh": [
+"一直走，然后往右。",
+"yìzhí zǒu, ránhòu wǎng yòu."
+],
+"tw": [
+"直直行，紲落來斡正手爿。",
+"Ti̍t-ti̍t kiânn, suà--lo̍h-lâi uat tsiànn-tshiú-pîng."
+],
+"es": [
+"Siga recto y luego a la derecha."
+],
+"de": [
+"Geradeaus und dann rechts."
+],
+"ko": [
+"쭉 가서 오른쪽이에요.",
+"jjuk gaseo oreunjjogieyo."
+]
+}
+],
+[
+"A",
+"遠いですか？",
+{
+"zh": [
+"远吗？",
+"yuǎn ma?"
+],
+"tw": [
+"敢會遠？",
+"Kám ē hn̄g?"
+],
+"es": [
+"¿Está lejos?"
+],
+"de": [
+"Ist es weit?"
+],
+"ko": [
+"멀어요?",
+"meoreoyo?"
+]
+}
+],
+[
+"C",
+"いいえ、歩いて5分です。",
+{
+"zh": [
+"不远，走路五分钟。",
+"bù yuǎn, zǒulù wǔ fēnzhōng."
+],
+"tw": [
+"袂遠，行路五分鐘。",
+"Bē hn̄g, kiânn-lōo gōo hun-tsing."
+],
+"es": [
+"No, a cinco minutos a pie."
+],
+"de": [
+"Nein, fünf Minuten zu Fuß."
+],
+"ko": [
+"아니요, 걸어서 오 분이에요.",
+"aniyo, georeoseo o bunieyo."
+]
+}
+],
+[
+"A",
+"ありがとうございます！",
+{
+"zh": [
+"谢谢！",
+"xièxie!"
+],
+"tw": [
+"多謝！",
+"To-siā!"
+],
+"es": [
+"¡Muchas gracias!"
+],
+"de": [
+"Vielen Dank!"
+],
+"ko": [
+"감사합니다!",
+"gamsahamnida!"
+]
+}
+]
+],
+"notes": {
+"zh": [
+"「请问」＝お尋ねします。知らない人に話しかける定番。",
+"「往右」＝右へ。"
+],
+"tw": [
+"「正手爿」＝右側（直訳：正しい手の側）。左は「倒手爿 tò-tshiú-pîng」。",
+"「行路」＝歩く。"
+],
+"es": [
+"Siga＝進んでください（丁寧な命令）。",
+"a la derecha＝右に、a la izquierda＝左に。"
+],
+"de": [
+"rechts＝右、links＝左。",
+"zu Fuß＝歩いて。"
+],
+"ko": [
+"「오 분」：分は漢字語の数（오＝五）。",
+"「실례합니다」＝失礼します。話しかけるときの丁寧な言い方。"
+]
+}
+},
+{
+"id": "L8",
+"title": "市場で",
+"lines": [
+[
+"A",
+"これ何？",
+{
+"zh": [
+"这是什么？",
+"zhè shì shénme?"
+],
+"tw": [
+"這是啥物？",
+"Tse sī siánn-mih?"
+],
+"es": [
+"¿Qué es esto?"
+],
+"de": [
+"Was ist das?"
+],
+"ko": [
+"이게 뭐예요?",
+"ige mwoyeyo?"
+]
+}
+],
+[
+"B",
+"果物だよ。食べてみて。",
+{
+"zh": [
+"是水果。你尝尝。",
+"shì shuǐguǒ. nǐ chángchang."
+],
+"tw": [
+"是果子。你食看覓。",
+"Sī kué-tsí. Lí tsia̍h-khuànn-māi."
+],
+"es": [
+"Es una fruta. Pruébala."
+],
+"de": [
+"Das ist Obst. Probier mal!"
+],
+"ko": [
+"과일이에요. 먹어 봐요.",
+"gwairieyo. meogeo bwayo."
+]
+}
+],
+[
+"A",
+"…甘い！おいしい！",
+{
+"zh": [
+"……好甜！好吃！",
+"……hǎo tián! hǎochī!"
+],
+"tw": [
+"……真甜！真好食！",
+"……Tsin tinn! Tsin hó-tsia̍h!"
+],
+"es": [
+"… ¡Qué dulce! ¡Está rica!"
+],
+"de": [
+"… Süß! Lecker!"
+],
+"ko": [
+"…달아요! 맛있어요!",
+"…darayo! masisseoyo!"
+]
+}
+],
+[
+"B",
+"でしょ？買おうよ。",
+{
+"zh": [
+"对吧？我们买吧。",
+"duì ba? wǒmen mǎi ba."
+],
+"tw": [
+"著無？咱來買。",
+"Tio̍h--bô? Lán lâi bé."
+],
+"es": [
+"¿Verdad? Vamos a comprar."
+],
+"de": [
+"Siehst du? Lass uns welche kaufen."
+],
+"ko": [
+"그렇죠? 사요.",
+"geureochyo? sayo."
+]
+}
+],
+[
+"A",
+"すみません、これを2つください。",
+{
+"zh": [
+"老板，我要两个。",
+"lǎobǎn, wǒ yào liǎng ge."
+],
+"tw": [
+"頭家，我欲兩粒。",
+"Thâu-ke, guá beh nn̄g lia̍p."
+],
+"es": [
+"Perdón, dos de estas, por favor."
+],
+"de": [
+"Entschuldigung, zwei davon, bitte."
+],
+"ko": [
+"저기요, 이거 두 개 주세요.",
+"jeogiyo, igeo du gae juseyo."
+]
+}
+]
+],
+"notes": {
+"zh": [
+"動詞を重ねると「ちょっと〜してみる」（尝尝＝味見してみて）。",
+"お店の人は「老板」（店主）と呼べる。"
+],
+"tw": [
+"「〜看覓 khuànn-māi」＝〜してみる（食看覓＝食べてみて）。",
+"丸いものは「粒 lia̍p」で数える（兩粒＝2個）。"
+],
+"es": [
+"Pruébala＝それを試して（命令形＋la が後ろにくっつく）。",
+"fruta は女性名詞なので esta(s)。"
+],
+"de": [
+"Obst＝果物（まとめた言い方）。",
+"Lass uns…＝〜しよう。"
+],
+"ko": [
+"「〜어 봐요」＝〜してみて。",
+"物の数え方：한 개・두 개（固有語＋개）。"
+]
+}
+}
+]
+};

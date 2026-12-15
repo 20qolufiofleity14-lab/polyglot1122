@@ -129,6 +129,8 @@ details summary{cursor:pointer}
 .sayopt .lbl2{font-weight:800;color:var(--lc)}.sayopt .st{flex:1;font-weight:700}.sayopt .st small{display:block;font-weight:400;color:var(--sub);font-size:12px}
 .blk{background:var(--lc);color:#fff;border-radius:999px;padding:5px 12px;font-weight:800;font-size:14px;font-variant-numeric:tabular-nums}
 .hero>p{padding-right:46px}
+.play.sm{width:32px;height:32px;font-size:13px}
+.lnote{margin:0;padding-left:18px;font-size:14px;line-height:1.7}
 .chips{display:flex;flex-wrap:wrap;gap:6px;margin:4px 0 10px}
 .chip{padding:7px 12px;border-radius:999px;background:var(--card2);font-size:13px;color:var(--sub)}
 .chip.on{background:var(--lc);color:#fff;font-weight:700}
@@ -282,7 +284,7 @@ function toast(t){ const el=$("#toast"); el.textContent=t; el.classList.add("sho
 function renderLangs(){ $("#langs").innerHTML=L.map(l=>{ const d=dueList(l.id).length;
   return '<button class="lg'+(l.id===S.lang?" on":"")+'" data-lg="'+l.id+'" style="--c:'+l.color+'"><b>'+l.flag+'</b><em class="lp">'+l.pet+'</em>'+l.short+(d?" ・"+d:"")+'</button>'; }).join(""); }
 $("#langs").onclick=e=>{ const b=e.target.closest("[data-lg]"); if(!b) return; if(session&&!confirm("今の練習をやめて言語を切り替えますか？")) return;
-  session=null; S.lang=b.dataset.lg; save(); render(); };
+  session=null; les={id:null}; sv=null; conv.flow=false; S.lang=b.dataset.lg; save(); render(); };
 $("#nav").onclick=e=>{ const b=e.target.closest("[data-tab]"); if(!b) return; tab=b.dataset.tab; render(); };
 function render(){ document.body.dataset.lg=S.lang; document.documentElement.style.setProperty("--lc",lang().color); renderLangs(); document.querySelectorAll("#nav button").forEach(b=>b.classList.toggle("on",b.dataset.tab===tab));
   if(rec){ try{rec.abort();}catch(e){} }
@@ -302,6 +304,7 @@ function renderToday(){ const l=lang(), due=dueList(l.id).length, nw=Math.min(ne
     <p class="sub" style="margin:10px 0 0">${due+nw?"復習 → 新しいフレーズ → 最後にまとめて思い出すテスト、の順で進みます。":"「話す」タブのひとりごと練習で、覚えたフレーズを使ってみよう。"+(newList(l.id).length?" もっと進めたい日は下の「新しいフレーズを追加」も。":"")}</p>
     ${!(due+nw)&&newList(l.id).length?'<button class="btn" id="more" style="margin-top:10px">＋ 新しいフレーズを3つ追加</button>':""}
   </div>
+  ${(()=>{ const T=lesToday(l.id); return `<div class="card"><h2>📖 今日のレッスン</h2><p class="sub">${T.next?"第"+(LS.list.indexOf(T.next)+1)+"課「"+esc(T.next.title)+"」":"全課おわり"}${T.act?"　＋ 言い返し：第"+(LS.list.indexOf(T.act)+1)+"課":""}</p><button class="btn pri" id="lgo">▶ レッスンへ</button></div>`; })()}
   ${SV[l.id]?`<div class="card"><h2>🧳 放置サバイバル</h2><p class="sub">${SV[l.id].city}に放り出された！文字なしで聞いて推測し、用事を済ませるゲーム。</p><button class="btn pri" id="svgo">▶ 街に出る</button></div>`:""}
   ${blkCard()}
   ${videoCard()}
@@ -329,7 +332,7 @@ function renderToday(){ const l=lang(), due=dueList(l.id).length, nw=Math.min(ne
     <p class="sub">PCとスマホの記録は、アカデミーで同期を設定済みなら自動でそろいます。</p>
   </div></div></div>`;
   const go=$("#go"); if(go) go.onclick=startSession;
-  $("#mix").onclick=startMix; bindVideo(); $("#blkGo").onclick=()=>{ startBlk(); tab="conv"; convMode="conv"; render(); }; const sg2=$("#svgo"); if(sg2) sg2.onclick=()=>{ convMode="surv"; sv=null; tab="conv"; render(); }; const cg=$("#cgo"); if(cg) cg.onclick=()=>{ tab="conv"; render(); };
+  $("#mix").onclick=startMix; bindVideo(); $("#blkGo").onclick=()=>{ startBlk(); tab="conv"; convMode="conv"; render(); }; $("#lgo").onclick=()=>{ convMode="les"; les={id:null}; tab="conv"; render(); }; const sg2=$("#svgo"); if(sg2) sg2.onclick=()=>{ convMode="surv"; sv=null; tab="conv"; render(); }; const cg=$("#cgo"); if(cg) cg.onclick=()=>{ tab="conv"; render(); };
   if(l.tts){ const wj=()=>$("#lsJa").checked; $("#lsJa").onchange=()=>{ S.lsJa=wj(); save(); };
     $("#lsNew").onclick=()=>shadowAll(l,newList(l.id).slice(0,S.newPerDay),wj(),"予習");
     $("#lsOld").onclick=()=>shadowAll(l,null,wj(),"復習");
@@ -555,9 +558,10 @@ function convCard(l){ const c=convToday(l.id), n=convCount(l.id,c);
   return `<div class="card"><h2>💬 今日の会話</h2><p class="sub">「${esc(c.title)}」${l.tts?"をまず耳だけで":"を声に出して"}3回。今日 ${Math.min(n,3)}/3 回</p><button class="btn" id="cgo">▶ 会話を聞く</button></div>`; }
 let conv={id:null,ja:false,tx:false,playing:false};
 function pickVoices(code){ const lc=code.toLowerCase(); const vs=voices.filter(v=>v.lang.toLowerCase().replace("_","-")===lc); return vs; }
-let convMode="surv";
+let convMode="les";
 function renderConv(){ const l=lang();
-  if(convMode==="surv"){ renderSurv(); return; } if(!conv.id||!CV.find(c=>c.id===conv.id)) conv.id=convToday(l.id).id;
+  if(convMode==="surv"){ renderSurv(); return; }
+  if(convMode==="les"){ renderLes(); return; } if(!conv.id||!CV.find(c=>c.id===conv.id)) conv.id=convToday(l.id).id;
   const c=CV.find(x=>x.id===conv.id), n=convCount(l.id,c), eo=l.tts&&S.earOnly!==false;
   const showTx=conv.tx||!eo, showJa=conv.ja||!eo;
   $("#view").innerHTML=`${modeSeg()}<div class="card"><h2>💬 ${l.pet} ${l.name}の会話</h2>
@@ -601,12 +605,59 @@ async function playConv(l,c,rate,opt){ opt=opt||{}; shadowStop=false; speechSynt
       u.rate=rate; u.pitch=(ln[0]==="B"&&va===vb)?1.35:1; let d=false; const fin=()=>{ if(!d){ d=true; res(); } }; u.onend=fin; u.onerror=fin; setTimeout(fin,15000); speechSynthesis.speak(u); });
     await wait(700); }
   document.querySelectorAll(".bl").forEach(e=>e.classList.remove("now"));
+  if(opt.les) return;
   if(!shadowStop&&opt.flow){ convDone(l.id,c); return; }
   if(!shadowStop){ convDone(l.id,c); const n=convCount(l.id,c); toast(n>=3?"3回聞けた！次の会話へ進めます":"あと"+(3-n)+"回"); if(tab==="conv") renderConv(); } }
 
+/* ===== Assimil式 直感レッスン =====
+   受け身の波：文字なしで聞く → 対訳を見ながら聞く → 音読。5課進んだら、4課前の課を「日本語から言い返す」（能動の波） */
+const LS=window.PG_LESSONS;
+let les={id:null,mode:"p",tx:false,ja:false,show:{}};
+function lesKey(lg,id){ return lg+":"+id; }
+function lesSt(lg,id){ return ((S.les||{})[lesKey(lg,id)])||{}; }
+function lesJa(ja,lg){ const n=LS.names[lg]; return ja.replace("{F}",n.Fj).replace("{N}",n.N); }
+function lesToday(lg){ const L2=LS.list; const next=L2.find(x=>!lesSt(lg,x.id).p); const done=L2.filter(x=>lesSt(lg,x.id).p).length;
+  const act=L2.find((x,i)=>i<=done-5&&!lesSt(lg,x.id).a)||null;
+  return {next,act,done}; }
+function lesMark(lg,id,field){ S.les=S.les||{}; const k=lesKey(lg,id); S.les[k]=Object.assign({},S.les[k]||{}); S.les[k][field]=today(); const t=today(); S.days[t]=S.days[t]||{}; S.days[t][lg]=S.days[t][lg]||{n:0,r:0}; save(); }
+function renderLes(){ const l=lang(); const T=lesToday(l.id);
+  if(!les.id){ $("#view").innerHTML=modeSeg()+`<div class="card hero"><div class="pet">${l.pet}</div><h2>📖 ${l.name}の直感レッスン</h2>
+      <p class="sub">ケンと${LS.names[l.id].Fj}の話が、課ごとにつながっていきます。1日1課。まずは<b>聞いて、対訳で意味をつかみ、声に出す</b>だけ（覚えようとしなくていい）。5課まで進むと、第1課から順に「日本語を見て自分で言い返す」練習が始まります（Assimil の第2の波）。</p></div>
+    <div class="card"><h2>今日</h2>
+      ${T.next?`<button class="topic on" data-ls="${T.next.id}" data-lm="p"><b>▶ 第${LS.list.indexOf(T.next)+1}課「${esc(T.next.title)}」</b><br><span class="sub">聞く → 対訳 → 音読</span></button>`:'<p class="sub">全課の受け身が終わりました🎉 続きの課を足していきます。</p>'}
+      ${T.act?`<button class="topic" data-ls="${T.act.id}" data-lm="a"><b>🔁 言い返し：第${LS.list.indexOf(T.act)+1}課「${esc(T.act.title)}」</b><br><span class="sub">日本語を見て、${l.name}で言う</span></button>`:""}</div>
+    <div class="card"><h2>全部の課</h2>${LS.list.map((x,i)=>{ const st=lesSt(l.id,x.id); return `<div class="ph" data-ls="${x.id}" data-lm="p" style="cursor:pointer"><div class="m"><div class="t" style="font-size:15px">第${i+1}課　${esc(x.title)}</div></div>${st.a?'<span class="lv l2">言い返し済</span>':st.p?'<span class="lv l1">聞いた</span>':'<span class="lv">未</span>'}</div>`; }).join("")}</div>`;
+    bindSeg(); document.querySelectorAll("[data-ls]").forEach(b=>b.onclick=()=>{ les={id:b.dataset.ls,mode:b.dataset.lm,tx:false,ja:false,show:{},reads:0}; const st=lesSt(l.id,les.id); if((st.p||!l.tts)&&les.mode==="p"){ les.tx=true; les.ja=true; } renderLes(); window.scrollTo(0,0); }); return; }
+  const x=LS.list.find(y=>y.id===les.id), idx=LS.list.indexOf(x), act=les.mode==="a";
+  const rows=x.lines.map((ln,i)=>{ const t=ln[2][l.id], ja=lesJa(ln[1],l.id), who=ln[0]==="A"?"🙂":ln[0]==="B"?l.pet:"🧑";
+    const showT=act?!!les.show[i]:les.tx, showJ=act?true:les.ja;
+    return `<div class="bl ${ln[0]==="A"?"a":"b"}" data-ln="${i}"><div class="who">${who}</div><div class="bb">
+      ${showT?`<div class="t">${esc(t[0])}</div>${t[1]?'<div class="r">'+esc(t[1])+'</div>':""}`:(act?`<button class="btn peek" data-rv="${i}">🗣️ 言ってから → 答え</button>`:'<div class="t">🎧 ・・・</div>')}
+      ${showJ?'<div class="j">'+esc(ja)+'</div>':""}
+      <div class="row" style="margin-top:4px">${l.tts&&(showT||!act)?`<button class="play sm" data-lp="${i}">▶</button>`:""}${act&&l.sr?`<button class="play sm" data-lmic="${i}">🎤</button>`:""}</div><div class="srres" id="lsr${i}"></div></div></div>`; }).join("");
+  $("#view").innerHTML=modeSeg()+`<div class="card"><div class="row" style="justify-content:space-between"><b>📖 第${idx+1}課「${esc(x.title)}」${act?"・言い返し":""}</b><button class="btn" id="lback">一覧</button></div>
+    <p class="sub">${act?"日本語を見て、まず自分で言ってから答えを見る。言えなくてOK、思い出そうとすることが大事。":l.tts?"① 文字なしで1回聞く　② 「対訳を出す」で意味をつかんで聞く　③ 1文ずつ▶のあとに声に出す（3回）":"台湾語は音声がないので、台羅と対訳を見ながら声に出して読む（3回）。"}</p>
+    ${l.tts?`<div class="row"><button class="btn pri" id="lplay">▶ 全部再生</button><button class="btn" id="lslow">🐢 ゆっくり</button><button class="btn" id="lstop">■</button></div>`:""}
+    ${act?"":`<div class="row" style="margin-top:8px"><button class="btn" id="ltx">${les.tx?"文字を隠す":"文字を出す"}</button><button class="btn" id="lja">${les.ja?"対訳を隠す":"対訳を出す"}</button></div>`}</div>
+    <div class="card bub">${rows}</div>
+    <div class="card"><h2>💡 メモ</h2><ul class="lnote">${(x.notes[l.id]||[]).map(n=>"<li>"+esc(n)+"</li>").join("")}</ul></div>
+    <div class="card">${act?`<button class="btn pri big" id="ldone">言い返しおわり</button>`:`<div class="row"><span class="sub">音読：</span><div class="dots" id="ldots">${[0,1,2].map(i=>`<i class="${i<(les.reads||0)?"on":""}"></i>`).join("")}</div><button class="btn" id="lread">🔁 通して声に出した</button></div>
+      <button class="btn pri big" id="ldone" style="margin-top:10px">この課おわり</button>`}</div>`;
+  bindSeg();
+  const c={id:"les",lines:x.lines.map(ln=>[ln[0],lesJa(ln[1],l.id),ln[2]])};
+  $("#lback").onclick=()=>{ shadowStop=true; speechSynthesis.cancel(); les={id:null}; renderLes(); };
+  if(l.tts){ $("#lplay").onclick=()=>playConv(l,c,.9,{les:true}); $("#lslow").onclick=()=>playConv(l,c,.65,{les:true}); $("#lstop").onclick=()=>{ shadowStop=true; speechSynthesis.cancel(); }; }
+  if(!act){ $("#ltx").onclick=()=>{ les.tx=!les.tx; renderLes(); }; $("#lja").onclick=()=>{ les.ja=!les.ja; renderLes(); };
+    $("#lread").onclick=()=>{ les.reads=Math.min(3,(les.reads||0)+1); document.querySelectorAll("#ldots i").forEach((d,i)=>d.classList.toggle("on",i<les.reads)); }; }
+  document.querySelectorAll("[data-lp]").forEach(b=>b.onclick=()=>svSay(x.lines[+b.dataset.lp][2][l.id][0],l.id));
+  document.querySelectorAll("[data-rv]").forEach(b=>b.onclick=()=>{ const i=+b.dataset.rv; les.show[i]=true; renderLes(); svSay(x.lines[i][2][l.id][0],l.id); });
+  document.querySelectorAll("[data-lmic]").forEach(b=>b.onclick=e=>{ const i=+b.dataset.lmic; listen({[l.id]:[x.lines[i][2][l.id][0]]},l.id,$("#lsr"+i),e.currentTarget); });
+  $("#ldone").onclick=()=>{ lesMark(l.id,x.id,act?"a":"p"); shadowStop=true; speechSynthesis.cancel(); toast(act?"言い返しおわり！":"第"+(idx+1)+"課おわり！明日は次の課へ"); les={id:null}; renderLes(); window.scrollTo(0,0); };
+}
+
 /* ===== 放置サバイバル ===== */
 const SV=window.PG_SURVIVE||{};
-function modeSeg(){ return `<div class="seg"><button data-cm="surv" class="${convMode==="surv"?"on":""}">🧳 放置サバイバル</button><button data-cm="conv" class="${convMode==="conv"?"on":""}">💬 会話を聞く</button></div>`; }
+function modeSeg(){ return `<div class="seg"><button data-cm="les" class="${convMode==="les"?"on":""}">📖 レッスン</button><button data-cm="surv" class="${convMode==="surv"?"on":""}">🧳 サバイバル</button><button data-cm="conv" class="${convMode==="conv"?"on":""}">💬 聞き流し</button></div>`; }
 function bindSeg(){ document.querySelectorAll("[data-cm]").forEach(b=>b.onclick=()=>{ conv.flow=false; shadowStop=true; speechSynthesis.cancel(); convMode=b.dataset.cm; sv=null; renderConv(); }); }
 let sv=null;
 function shuffle(n){ const a=[...Array(n).keys()]; for(let i=n-1;i>0;i--){ const j=Math.floor(Math.random()*(i+1)); [a[i],a[j]]=[a[j],a[i]]; } return a; }
@@ -716,7 +767,7 @@ function renderMethod(){ $("#view").innerHTML=`<div class="card"><h2>🧠 この
   <div class="card"><h2>6. 音から入って、理屈はあと</h2><p class="sub">新しいフレーズは音→意味→文字の順。文字は「耳だけ期間」が終わるまで隠す。文法の「しくみ」はユニットを音で覚え始めてから開く。意味のわからない音をただ流すだけでは効果が薄いので、聞き流しは必ず日本語の意味と一緒に流す（理解できるインプット）。文法の説明そのものにも効果があるので、省かずに後から入れる。<br>→ 新しいフレーズ・聞き流し・会話・しくみ</p><p class="src">Krashen 1985／Norris & Ortega 2000</p></div>
   <div class="card"><h2>7. 「なぜ？」と自分で説明する（精緻的質問・自己説明）</h2><p class="sub">「なぜこの形になる？」と自分に聞いて、自分の言葉で説明すると定着する。<br>→ 「しくみ」を読んだら、フレーズを見て「これはどのしくみ？」と説明してみる。スペイン語とドイツ語で同じ発想の言い方（Me gusta／Das gefällt mir）を見つけるのも効果的</p><p class="src">Dunlosky ほか 2013</p></div>
   <div class="card"><h2>8. 話して、なめらかに（4/3/2）</h2><p class="sub">同じ話を60秒→45秒→30秒と縮めて3回話すと、なめらかさが伸びる。<br>→ 「話す」タブ</p><p class="src">Nation 1989／de Jong & Perfetti 2011</p></div>
-  <div class="card"><h2>9. 多言語学者のやり方（アレクサンダー・アルゲリェス）</h2><p class="sub">数十の言語を学んだ人。①時間を15分ずつに区切って毎日続ける ②シャドーイング：音声を聞きながら、すぐ後を追って声に出す（歩きながらだとさらに良いと本人は勧めている）③対訳つきの会話を、まず訳を見ながら聞き、慣れたら訳なしで聞く（Assimil などの「直感的メソッド」）。<br>→ ⏱ 15分ブロック・会話の「全部続けて流す」（日本語なし／最初だけ）・まとめて聞く</p><p class="src">YouTube：Alexander Arguelles（@ProfASAr）</p></div>
+  <div class="card"><h2>9. 多言語学者のやり方（アレクサンダー・アルゲリェス）</h2><p class="sub">数十の言語を学んだ人。①時間を15分ずつに区切って毎日続ける ②シャドーイング：音声を聞きながら、すぐ後を追って声に出す（歩きながらだとさらに良いと本人は勧めている）③対訳つきの会話を、まず訳を見ながら聞き、慣れたら訳なしで聞く（Assimil などの「直感的メソッド」）。<br>→ 📖 直感レッスン（対訳会話・5課目から言い返し）・⏱ 15分ブロック・聞き流しの「全部続けて流す」（日本語なし／最初だけ）・まとめて聞く</p><p class="src">YouTube：Alexander Arguelles（@ProfASAr）</p></div>
   <div class="card"><h2>10. 放り出されて推測する</h2><p class="sub">状況から「たぶんこういう意味」と推測して、使って、答え合わせする。推測して外したあとに正解を見ると記憶に残りやすい（間違いからの学習）。<br>→ 🧳 放置サバイバル</p></div>
   <div class="card"><h2>11. 自分ごと・記録・睡眠</h2><p class="sub">自分に関係ある内容（自己紹介や医者のフレーズ、自分で足したフレーズ）は覚えやすい。進み具合を記録すると続く。覚えたあとに眠ると記憶が固まるので、夜の短い復習も効く。<br>→ じぶんのフレーズ・1週間の記録</p></div>
   </div>
