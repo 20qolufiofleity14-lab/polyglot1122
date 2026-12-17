@@ -262,20 +262,25 @@ function score(heard,target,lg){ const a=norm(heard,lg), b=norm(target,lg); if(!
     const d=lev(aw,bw); return Math.max(0,1-d/Math.max(aw.length,bw.length)); }
   return Math.max(0,1-lev(a,b)/Math.max(a.length,b.length)); }
 let rec=null;
+function resetMic(btn){ if(!btn) return; btn.disabled=false; btn.textContent=btn.classList.contains("play")?"🎤":"🎤 言ってみる"; }
+/* マイク中に他の所を触ったら、すぐ止める（iPhoneで固まらないように） */
+document.addEventListener("pointerdown",e=>{ if(rec&&!(rec._btn&&rec._btn.contains(e.target))){ const was=rec; rec=null; try{ was.abort(); }catch(x){} clearTimeout(was._to); resetMic(was._btn); } },true);
 function listen(p,lg,outEl,btn){ const l=LA.find(x=>x.id===lg);
+  if(S.noMic){ outEl.innerHTML='<span class="heard">マイク判定はオフです（設定）。声に出したら次へ進んでOK</span>'; return; }
   if(!SR||!l.sr){ outEl.innerHTML='<span class="heard">'+(l.sr?"このブラウザは音声認識に対応していません（Chrome か Safari で開くと使えます）":"台湾語は音声認識がありません。声に出したら自分で判定してOK")+'</span>'; return; }
-  if(rec){ try{ rec.abort(); }catch(e){} rec=null; }
+  if(rec){ const was=rec; rec=null; try{ was.abort(); }catch(e){} if(was._btn===btn){ resetMic(btn); outEl.innerHTML='<span class="heard">止めました。声に出せたら、そのまま次へ進んでOK</span>'; return; } }
   speechSynthesis&&speechSynthesis.cancel();
   rec=new SR(); rec.lang=l.sr; rec.interimResults=false; rec.maxAlternatives=3;
-  btn.textContent="🎙️ 聞いています…"; btn.disabled=true; outEl.innerHTML="";
+  btn.textContent="🎙️ 聞いています…（タップで止める）"; outEl.innerHTML=""; rec._btn=btn;
+  const me=rec; rec._to=setTimeout(()=>{ if(rec===me){ try{ me.abort(); }catch(e){} rec=null; resetMic(btn); outEl.innerHTML='<span class="heard">うまく聞き取れませんでした。声に出せていれば大丈夫、次へ進んでOK（もう一度試すこともできます）</span>'; } },8000);
   rec.onresult=e=>{ const alts=[...e.results[0]].map(a=>a.transcript); let best=0,bt=alts[0];
     alts.forEach(t=>{ const s=score(t,p[lg][0],lg); if(s>best){best=s;bt=t;} });
     const pct=Math.round(best*100), msg=best>=.8?"✅ 通じる！":best>=.5?"🟡 おしい！もう一回":"🔁 お手本を聞いてもう一回";
     outEl.innerHTML='<b>'+msg+'</b>（一致 '+pct+'%）<br><span class="heard">聞き取り：'+esc(bt)+'</span>';
     if(best>=.8){ S.talk.srOk=(S.talk.srOk||0)+1; save(); } };
   rec.onerror=e=>{ outEl.innerHTML='<span class="heard">'+(e.error==="not-allowed"?"マイクが許可されていません":e.error==="no-speech"?"声が聞こえませんでした。もう一度どうぞ":"うまく聞き取れませんでした（"+esc(e.error)+"）")+'</span>'; };
-  rec.onend=()=>{ btn.textContent="🎤 言ってみる"; btn.disabled=false; rec=null; };
-  try{ rec.start(); }catch(e){ rec.onend(); }
+  rec.onend=()=>{ clearTimeout(me._to); if(rec===me) rec=null; resetMic(btn); };
+  try{ rec.start(); }catch(e){ rec.onend(); outEl.innerHTML='<span class="heard">マイクを開けませんでした。声に出したら次へ進んでOK</span>'; }
 }
 
 /* ---------- 画面 ---------- */
@@ -328,6 +333,7 @@ function renderToday(){ const l=lang(), due=dueList(l.id).length, nw=Math.min(ne
     <div class="sub">1日の新しいフレーズ数：<b id="npdV">${S.newPerDay}</b></div>
     <input type="range" min="2" max="10" value="${S.newPerDay}" id="npd">
     <label class="sub" style="display:block;margin:4px 0 10px"><input type="checkbox" id="eo" ${S.earOnly===false?"":"checked"}> 耳だけ期間：1週間あけて言えるまで文字を隠す（音から覚える）</label>
+    <label class="sub" style="display:block;margin:0 0 10px"><input type="checkbox" id="nomic" ${S.noMic?"checked":""}> マイク判定を使わない（iPhoneで「聞いています…」のまま固まるとき）</label>
     <p class="sub">最初は少なめ（3〜5）が続けやすい。復習が毎日たまっていくので、増やしすぎに注意。</p>
     <p class="sub">PCとスマホの記録は、アカデミーで同期を設定済みなら自動でそろいます。</p>
   </div></div></div>`;
@@ -339,6 +345,7 @@ function renderToday(){ const l=lang(), due=dueList(l.id).length, nw=Math.min(ne
     $("#lsStop").onclick=()=>{ shadowStop=true; speechSynthesis.cancel(); }; }
   const mo=$("#more"); if(mo) mo.onclick=()=>startSession(3);
   const sg=$("#sug"); if(sg) sg.onclick=()=>{ S.lang=sug; save(); render(); };
+  $("#nomic").onchange=e=>{ S.noMic=e.target.checked; save(); };
   $("#eo").onchange=e=>{ S.earOnly=e.target.checked; save(); };
   $("#npd").oninput=e=>{ S.newPerDay=+e.target.value; $("#npdV").textContent=S.newPerDay; save(); };
 }
