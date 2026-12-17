@@ -304,7 +304,7 @@ function renderToday(){ const l=lang(), due=dueList(l.id).length, nw=Math.min(ne
     <p class="sub" style="margin:10px 0 0">${due+nw?"復習 → 新しいフレーズ → 最後にまとめて思い出すテスト、の順で進みます。":"「話す」タブのひとりごと練習で、覚えたフレーズを使ってみよう。"+(newList(l.id).length?" もっと進めたい日は下の「新しいフレーズを追加」も。":"")}</p>
     ${!(due+nw)&&newList(l.id).length?'<button class="btn" id="more" style="margin-top:10px">＋ 新しいフレーズを3つ追加</button>':""}
   </div>
-  ${(()=>{ const T=lesToday(l.id); return `<div class="card"><h2>📖 今日のレッスン</h2><p class="sub">${T.next?"第"+(LS.list.indexOf(T.next)+1)+"課「"+esc(T.next.title)+"」":"全課おわり"}${T.act?"　＋ 言い返し：第"+(LS.list.indexOf(T.act)+1)+"課":""}</p><button class="btn pri" id="lgo">▶ レッスンへ</button></div>`; })()}
+  ${(()=>{ const T=lesToday(l.id); return `<div class="card"><h2>📖 今日のレッスン</h2><p class="sub">${T.next?"第"+(LS.list.indexOf(T.next)+1)+"課「"+esc(T.next.title)+"」"+(lesReady(l.id,T.next.id)?"":"を聞くだけ（"+earDays(l.id,T.next.id)+"/"+EAR_DAYS+"日）"):"全課おわり"}${T.act?"　＋ 言い返し：第"+(LS.list.indexOf(T.act)+1)+"課":""}</p><button class="btn pri" id="lgo">▶ レッスンへ</button></div>`; })()}
   ${SV[l.id]?`<div class="card"><h2>🧳 放置サバイバル</h2><p class="sub">${SV[l.id].city}に放り出された！文字なしで聞いて推測し、用事を済ませるゲーム。</p><button class="btn pri" id="svgo">▶ 街に出る</button></div>`:""}
   ${blkCard()}
   ${videoCard()}
@@ -619,15 +619,18 @@ function lesJa(ja,lg){ const n=LS.names[lg]; return ja.replace("{F}",n.Fj).repla
 function lesToday(lg){ const L2=LS.list; const next=L2.find(x=>!lesSt(lg,x.id).p); const done=L2.filter(x=>lesSt(lg,x.id).p).length;
   const act=L2.find((x,i)=>i<=done-5&&!lesSt(lg,x.id).a)||null;
   return {next,act,done}; }
+const EAR_DAYS=3; /* 次の課へ進めるのは、聞くだけを3日に分けてやってから */
+function earDays(lg,id){ return (lesSt(lg,id).earDays||[]).length; }
+function lesReady(lg,id){ const l=LA.find(x=>x.id===lg); return !l.tts||earDays(lg,id)>=EAR_DAYS; }
 function lesMark(lg,id,field){ S.les=S.les||{}; const k=lesKey(lg,id); S.les[k]=Object.assign({},S.les[k]||{}); S.les[k][field]=today(); const t=today(); S.days[t]=S.days[t]||{}; S.days[t][lg]=S.days[t][lg]||{n:0,r:0}; save(); }
 function renderLes(){ const l=lang(); const T=lesToday(l.id);
   if(!les.id){ $("#view").innerHTML=modeSeg()+`<div class="card hero"><div class="pet">${l.pet}</div><h2>📖 ${l.name}の直感レッスン</h2>
-      <p class="sub">ケンと${LS.names[l.id].Fj}の話が、課ごとにつながっていきます。1日1課。まずは<b>聞いて、対訳で意味をつかみ、声に出す</b>だけ（覚えようとしなくていい）。5課まで進むと、第1課から順に「日本語を見て自分で言い返す」練習が始まります（Assimil の第2の波）。</p></div>
+      <p class="sub">ケンと${LS.names[l.id].Fj}の話が、課ごとにつながっていきます。1日1課。1つの課を<b>3日に分けて聞くだけ</b>やってから、対訳・音読に進み、次の課が開きます。あせらず毎日少しずつ（覚えようとしなくていい）。5課まで進むと、第1課から順に「日本語を見て自分で言い返す」練習が始まります（Assimil の第2の波）。</p></div>
     <div class="card"><h2>今日</h2>
-      ${T.next?`<button class="topic on" data-ls="${T.next.id}" data-lm="p"><b>▶ 第${LS.list.indexOf(T.next)+1}課「${esc(T.next.title)}」</b><br><span class="sub">聞く → 対訳 → 音読</span></button>`:'<p class="sub">全課の受け身が終わりました🎉 続きの課を足していきます。</p>'}
+      ${T.next?`<button class="topic on" data-ls="${T.next.id}" data-lm="p"><b>▶ 第${LS.list.indexOf(T.next)+1}課「${esc(T.next.title)}」</b><br><span class="sub">${lesReady(l.id,T.next.id)?"聞く → 対訳 → 音読 → おわり":"今日は聞くだけでOK（聞いた日 "+earDays(l.id,T.next.id)+"/"+EAR_DAYS+"）"}</span></button>`:'<p class="sub">全課の受け身が終わりました🎉 続きの課を足していきます。</p>'}
       ${T.act?`<button class="topic" data-ls="${T.act.id}" data-lm="a"><b>🔁 言い返し：第${LS.list.indexOf(T.act)+1}課「${esc(T.act.title)}」</b><br><span class="sub">日本語を見て、${l.name}で言う</span></button>`:""}</div>
-    <div class="card"><h2>全部の課</h2>${LS.list.map((x,i)=>{ const st=lesSt(l.id,x.id); return `<div class="ph" data-ls="${x.id}" data-lm="p" style="cursor:pointer"><div class="m"><div class="t" style="font-size:15px">第${i+1}課　${esc(x.title)}</div></div>${st.a?'<span class="lv l2">言い返し済</span>':st.p?'<span class="lv l1">聞いた</span>':'<span class="lv">未</span>'}</div>`; }).join("")}</div>`;
-    bindSeg(); document.querySelectorAll("[data-ls]").forEach(b=>b.onclick=()=>{ les={id:b.dataset.ls,mode:b.dataset.lm,tx:false,ja:false,show:{},reads:0}; const st=lesSt(l.id,les.id); if((st.p||!l.tts)&&les.mode==="p"){ les.tx=true; les.ja=true; } renderLes(); window.scrollTo(0,0); }); return; }
+    <div class="card"><h2>全部の課</h2>${LS.list.map((x,i)=>{ const st=lesSt(l.id,x.id); return `<div class="ph" data-ls="${x.id}" data-lm="p" style="cursor:pointer"><div class="m"><div class="t" style="font-size:15px">第${i+1}課　${esc(x.title)}</div></div>${st.ear?'<span class="lv">🎧'+st.ear+'</span> ':""}${st.a?'<span class="lv l2">言い返し済</span>':st.p?'<span class="lv l1">聞いた</span>':'<span class="lv">未</span>'}</div>`; }).join("")}</div>`;
+    bindSeg(); document.querySelectorAll("[data-ls]").forEach(b=>b.onclick=()=>{ les={id:b.dataset.ls,mode:b.dataset.lm,tx:false,ja:false,show:{},reads:0}; const st=lesSt(l.id,les.id); if(!l.tts&&les.mode==="p"){ les.tx=true; les.ja=true; } renderLes(); window.scrollTo(0,0); }); return; }
   const x=LS.list.find(y=>y.id===les.id), idx=LS.list.indexOf(x), act=les.mode==="a";
   const rows=x.lines.map((ln,i)=>{ const t=ln[2][l.id], ja=lesJa(ln[1],l.id), who=ln[0]==="A"?"🙂":ln[0]==="B"?l.pet:"🧑";
     const showT=act?!!les.show[i]:les.tx, showJ=act?true:les.ja;
@@ -635,18 +638,19 @@ function renderLes(){ const l=lang(); const T=lesToday(l.id);
       ${showT?`<div class="t">${esc(t[0])}</div>${t[1]?'<div class="r">'+esc(t[1])+'</div>':""}`:(act?`<button class="btn peek" data-rv="${i}">🗣️ 言ってから → 答え</button>`:'<div class="t">🎧 ・・・</div>')}
       ${showJ?'<div class="j">'+esc(ja)+'</div>':""}
       <div class="row" style="margin-top:4px">${l.tts&&(showT||!act)?`<button class="play sm" data-lp="${i}">▶</button>`:""}${act&&l.sr?`<button class="play sm" data-lmic="${i}">🎤</button>`:""}</div><div class="srres" id="lsr${i}"></div></div></div>`; }).join("");
-  $("#view").innerHTML=modeSeg()+`<div class="card"><div class="row" style="justify-content:space-between"><b>📖 第${idx+1}課「${esc(x.title)}」${act?"・言い返し":""}</b><button class="btn" id="lback">一覧</button></div>
-    <p class="sub">${act?"日本語を見て、まず自分で言ってから答えを見る。言えなくてOK、思い出そうとすることが大事。":l.tts?"① 文字なしで1回聞く　② 「対訳を出す」で意味をつかんで聞く　③ 1文ずつ▶のあとに声に出す（3回）":"台湾語は音声がないので、台羅と対訳を見ながら声に出して読む（3回）。"}</p>
+  $("#view").innerHTML=modeSeg()+`<div class="card"><div class="row" style="justify-content:space-between"><b>📖 第${idx+1}課「${esc(x.title)}」${act?"・言い返し":""}</b>${!act&&l.tts?`<span class="lv l1" id="earN">🎧 聞くだけ ${lesSt(l.id,x.id).ear||0}回</span>`:""}<button class="btn" id="lback">一覧</button></div>
+    <p class="sub">${act?"日本語を見て、まず自分で言ってから答えを見る。言えなくてOK、思い出そうとすることが大事。":l.tts?"① 最初の3日は、文字も対訳も出さずに「全部再生」するだけ（何回でもOK）　② 4日目から「対訳を出す」で意味をつかむ　③ 1文ずつ▶のあとに声に出す（3回）→ 次の課へ":"台湾語は音声がないので、台羅と対訳を見ながら声に出して読む（3回）。"}</p>
     ${l.tts?`<div class="row"><button class="btn pri" id="lplay">▶ 全部再生</button><button class="btn" id="lslow">🐢 ゆっくり</button><button class="btn" id="lstop">■</button></div>`:""}
     ${act?"":`<div class="row" style="margin-top:8px"><button class="btn" id="ltx">${les.tx?"文字を隠す":"文字を出す"}</button><button class="btn" id="lja">${les.ja?"対訳を隠す":"対訳を出す"}</button></div>`}</div>
     <div class="card bub">${rows}</div>
     <div class="card"><h2>💡 メモ</h2><ul class="lnote">${(x.notes[l.id]||[]).map(n=>"<li>"+esc(n)+"</li>").join("")}</ul></div>
     <div class="card">${act?`<button class="btn pri big" id="ldone">言い返しおわり</button>`:`<div class="row"><span class="sub">音読：</span><div class="dots" id="ldots">${[0,1,2].map(i=>`<i class="${i<(les.reads||0)?"on":""}"></i>`).join("")}</div><button class="btn" id="lread">🔁 通して声に出した</button></div>
-      <button class="btn pri big" id="ldone" style="margin-top:10px">この課おわり</button>`}</div>`;
+      <button class="btn pri big" id="ldone" style="margin-top:10px" ${lesReady(l.id,x.id)||lesSt(l.id,x.id).p?"":"disabled"}>${lesReady(l.id,x.id)||lesSt(l.id,x.id).p?"この課おわり":"聞くだけの日 "+earDays(l.id,x.id)+"/"+EAR_DAYS+"（3日聞いたら次の課へ）"}</button>`}</div>`;
   bindSeg();
   const c={id:"les",lines:x.lines.map(ln=>[ln[0],lesJa(ln[1],l.id),ln[2]])};
   $("#lback").onclick=()=>{ shadowStop=true; speechSynthesis.cancel(); les={id:null}; renderLes(); };
-  if(l.tts){ $("#lplay").onclick=()=>playConv(l,c,.9,{les:true}); $("#lslow").onclick=()=>playConv(l,c,.65,{les:true}); $("#lstop").onclick=()=>{ shadowStop=true; speechSynthesis.cancel(); }; }
+  if(l.tts){ const earRun=async r=>{ const ear=!act&&!les.tx&&!les.ja; await playConv(l,c,r,{les:true}); if(ear&&!shadowStop){ S.les=S.les||{}; const k=lesKey(l.id,x.id); S.les[k]=Object.assign({},S.les[k]||{}); S.les[k].ear=(S.les[k].ear||0)+1; const dd=S.les[k].earDays||[]; if(!dd.includes(today())) S.les[k].earDays=[...dd,today()]; const t=today(); S.days[t]=S.days[t]||{}; S.days[t][l.id]=S.days[t][l.id]||{n:0,r:0}; save(); const e=$("#earN"); if(e) e.textContent="🎧 聞くだけ "+S.les[k].ear+"回"; toast("聞くだけ "+S.les[k].ear+"回目 おわり"); } };
+    $("#lplay").onclick=()=>earRun(.9); $("#lslow").onclick=()=>earRun(.65); $("#lstop").onclick=()=>{ shadowStop=true; speechSynthesis.cancel(); }; }
   if(!act){ $("#ltx").onclick=()=>{ les.tx=!les.tx; renderLes(); }; $("#lja").onclick=()=>{ les.ja=!les.ja; renderLes(); };
     $("#lread").onclick=()=>{ les.reads=Math.min(3,(les.reads||0)+1); document.querySelectorAll("#ldots i").forEach((d,i)=>d.classList.toggle("on",i<les.reads)); }; }
   document.querySelectorAll("[data-lp]").forEach(b=>b.onclick=()=>svSay(x.lines[+b.dataset.lp][2][l.id][0],l.id));
